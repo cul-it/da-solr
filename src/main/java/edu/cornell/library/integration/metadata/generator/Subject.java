@@ -346,8 +346,12 @@ public class Subject implements SolrFieldGenerator {
 				if (h.vocab.equals(HeadingVocab.FAST))
 					sfs.add("fast_"+facet_type+"_facet",disp);
 				if ( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH)
-					if (h.is653) keywordDisplay.add(disp.replaceAll("\\s?\\(Core\\)$", ""));
-					else         subjectDisplay.add(disp);
+					if (h.is653) {
+						String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
+						if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
+					} else {
+						if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
+					}
 			}
 			for (final String s: valuesMain_breadcrumbed) {
 				String disp = removeTrailingPunctuation(s,".");
@@ -359,8 +363,12 @@ public class Subject implements SolrFieldGenerator {
 					sfs.add("fast_"+facet_type+"_facet",disp);
 				if ( ( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH)
 					&& ! h.vocab.equals(HeadingVocab.OTHER))
-					if (h.is653) keywordDisplay.add(disp.replaceAll("\\s?\\(Core\\)$", ""));
-					else         subjectDisplay.add(disp);
+					if (h.is653) {
+						String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
+						if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
+					} else {
+						if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
+					}
 
 			}
 			for (final BrowseValue value: valuesPublicBrowse) {
@@ -400,9 +408,9 @@ public class Subject implements SolrFieldGenerator {
 					! h.vocab.equals(HeadingVocab.OTHER) &&
 					( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH ) ) {
 				for (final String s: values880_json)
-					subjectJson.add( s );
+					if ( ! subjectJson.stream().anyMatch(s::equalsIgnoreCase)) subjectJson.add( s );
 				for (final String s: valuesMain_json)
-					subjectJson.add( s );
+					if ( ! subjectJson.stream().anyMatch(s::equalsIgnoreCase)) subjectJson.add( s );
 			}
 		}
 
@@ -424,16 +432,17 @@ public class Subject implements SolrFieldGenerator {
 
 	private String buildJsonString(String primaryTerm, List<String> dashedTerms, boolean primaryTermAuthorized,
 			FacetValsAndAuthData facetAndAuthData, HeadingType ht) throws JsonProcessingException {
-		if (primaryTerm.isEmpty() && dashedTerms.isEmpty()) return null;
+		String disp = removeTrailingPunctuation(primaryTerm,".");
+		if (disp.isEmpty() && dashedTerms.isEmpty()) return null;
 		final List<Object> json = new ArrayList<>();
 		final Map<String,Object> subj1 = new HashMap<>();
-		subj1.put("subject", primaryTerm);
+		subj1.put("subject", disp);
 		subj1.put("type", ht.toString());
 		subj1.put("authorized", primaryTermAuthorized);
 		json.add(subj1);
 		for (int i = 0 ; i < dashedTerms.size() ; i++) {
 			final Map<String,Object> subdiv = new HashMap<>();
-			subdiv.put("subject", dashedTerms.get(i));
+			subdiv.put("subject", removeTrailingPunctuation(dashedTerms.get(i),"."));
 			subdiv.put("authorized", facetAndAuthData.authData.get(i).authorized);
 			json.add(subdiv);
 		}

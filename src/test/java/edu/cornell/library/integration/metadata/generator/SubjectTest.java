@@ -49,7 +49,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_sub_lc_facet: United States\n"+
 		"subject_sub_lc_filing: united states\n"+
 		"subject_json: [{\"subject\":\"Submerged lands\",\"authorized\":true,\"type\":\"Topical Term\"},"
-		+ "{\"subject\":\"United States.\",\"authorized\":false}]\n"+
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n"+
 		"subject_display: Submerged lands > United States\n"+
 		"authority_subject_t: Lands beneath navigable waters\n"+
 		"authority_subject_t: Lands under the marginal sea\n"+
@@ -83,7 +83,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_fast_facet: Submerged lands\n"+
 		"subject_topic_fast_filing: submerged lands\n"+
 		"subject_json: [{\"subject\":\"Submerged lands\",\"authorized\":true,\"type\":\"Topical Term\"},"
-		+ "{\"subject\":\"United States.\",\"authorized\":false}]\n"+
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n"+
 		"subject_display: Submerged lands > United States\n"+
 		"authority_subject_t: Lands beneath navigable waters\n"+
 		"authority_subject_t: Lands under the marginal sea\n"+
@@ -140,7 +140,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_work_lc_filing: jesuits congregatio generalis 32nd 1974 1975 rome italy 0000 decree four\n"+
 		"subject_corp_lc_facet: Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy)\n"+
 		"subject_corp_lc_filing: jesuits congregatio generalis 32nd 1974 1975 rome italy\n"+
-		"subject_json: [{\"subject\":\"Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy). | Decree Four.\",\"authorized\":true,\"type\":\"Work\"}]\n"+
+		"subject_json: [{\"subject\":\"Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy). | Decree Four\","
+		+ "\"authorized\":true,\"type\":\"Work\"}]\n"+
 		"subject_display: Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy). | Decree Four\n"+
 		"authority_subject_t: Jesuits. Congregatio Generalis. | Jesuits today\n"+
 		"authority_subject_t: Jesuits. Congregatio Generalis. | Our mission today\n"+
@@ -157,7 +158,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_work_lc_filing: bible 0000 paraphrases ot english\n"+
 		"subject_corp_lc_facet: Bible\n"+
 		"subject_corp_lc_filing: bible\n"+
-		"subject_json: [{\"subject\":\"Bible. | Paraphrases. O.T. English.\","
+		"subject_json: [{\"subject\":\"Bible. | Paraphrases. O.T. English\","
 		+ "\"authorized\":false,\"type\":\"Work\"}]\n"+
 		"subject_display: Bible. | Paraphrases. O.T. English\n"+
 		"fast_b: false\n";
@@ -176,7 +177,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_work_lc_filing: mill john stuart 1806 1873 0000 system of logic\n"+
 		"subject_pers_lc_facet: Mill, John Stuart, 1806-1873\n"+
 		"subject_pers_lc_filing: mill john stuart 1806 1873\n"+
-		"subject_json: [{\"subject\":\"Mill, John Stuart, 1806-1873. | System of logic.\",\"authorized\":false,\"type\":\"Work\"}]\n"+
+		"subject_json: [{\"subject\":\"Mill, John Stuart, 1806-1873. | System of logic\",\"authorized\":false,\"type\":\"Work\"}]\n"+
 		"subject_display: Mill, John Stuart, 1806-1873. | System of logic\n"+
 		"fast_b: false\n";
 		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
@@ -205,9 +206,9 @@ public class SubjectTest extends DbBaseTest {
 		"subject_sub_lc_facet: Indexes\n"+
 		"subject_sub_lc_filing: indexes\n"+
 		"subject_json: [{\"subject\":\"朝日新聞\",\"authorized\":false,\"type\":\"Corporate Name\"},"
-		+ "{\"subject\":\"Indexes.\",\"authorized\":false}]\n"+
+		+ "{\"subject\":\"Indexes\",\"authorized\":false}]\n"+
 		"subject_json: [{\"subject\":\"Asahi Shinbun\",\"authorized\":false,\"type\":\"Corporate Name\"},"
-		+ "{\"subject\":\"Indexes.\",\"authorized\":false}]\n"+
+		+ "{\"subject\":\"Indexes\",\"authorized\":false}]\n"+
 		"subject_display: 朝日新聞 > Indexes\n"+
 		"subject_display: Asahi Shinbun > Indexes\n"+
 		"fast_b: false\n";
@@ -223,7 +224,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_filing: electronic books\n"+
 		"subject_topic_unk_facet: Electronic books\n"+
 		"subject_topic_unk_filing: electronic books\n"+
-		"subject_json: [{\"subject\":\"Electronic books.\",\"authorized\":true,\"type\":\"Topical Term\"}]\n"+
+		"subject_json: [{\"subject\":\"Electronic books\",\"authorized\":true,\"type\":\"Topical Term\"}]\n"+
 		"subject_display: Electronic books\n"+
 		"authority_subject_t: Books in machine-readable form\n"+
 		"authority_subject_t: Digital books\n"+
@@ -436,14 +437,23 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_fast_facet: Illegal aliens\n" + 
 		"subject_topic_fast_filing: illegal aliens\n" + 
 
-		"subject_json: [{\"subject\":\"Undocumented immigrants\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"United States.\",\"authorized\":false}]\n" + 
-		"subject_json: [{\"subject\":\"Undocumented immigrants\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"Government policy\",\"authorized\":false},{\"subject\":\"United States.\",\"authorized\":false}]\n" + 
-		"subject_json: [{\"subject\":\"Undocumented immigrant children\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"United States.\",\"authorized\":false}]\n" + 
-		"subject_json: [{\"subject\":\"Undocumented immigrant children\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"Government policy\",\"authorized\":false},{\"subject\":\"United States.\",\"authorized\":false}]\n" + 
-		"subject_json: [{\"subject\":\"United States\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"Emigration and immigration\",\"authorized\":false},{\"subject\":\"Government policy.\",\"authorized\":false}]\n" + 
-		"subject_json: [{\"subject\":\"Emigration and immigration law\",\"authorized\":true,\"type\":\"Topical Term\"},{\"subject\":\"United States.\",\"authorized\":true}]\n" + 
-//		"subject_json: [{\"subject\":\"POLITICAL SCIENCE\",\"authorized\":true,\"type\":\"Topical Term\"},{\"subject\":\"American Government.\",\"authorized\":false}]\n" + 
-		"subject_json: [{\"subject\":\"Immigration law\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"United States.\",\"authorized\":false}]\n" + 
+		"subject_json: [{\"subject\":\"Undocumented immigrants\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
+		"subject_json: [{\"subject\":\"Undocumented immigrants\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"Government policy\",\"authorized\":false},"
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
+		"subject_json: [{\"subject\":\"Undocumented immigrant children\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
+		"subject_json: [{\"subject\":\"Undocumented immigrant children\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"Government policy\",\"authorized\":false},"
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
+		"subject_json: [{\"subject\":\"United States\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"Emigration and immigration\",\"authorized\":false},"
+		+ "{\"subject\":\"Government policy\",\"authorized\":false}]\n" + 
+		"subject_json: [{\"subject\":\"Emigration and immigration law\",\"authorized\":true,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"United States\",\"authorized\":true}]\n" + 
+		"subject_json: [{\"subject\":\"Immigration law\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
 
 		"subject_display: Undocumented immigrants > United States\n" + 
 		"subject_display: Undocumented immigrants > Government policy > United States\n" + 
@@ -505,7 +515,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_unk_filing: roses 0000 20th century\n"+
 		"subject_sub_unk_facet: 20th cEntURy\n"+
 		"subject_sub_unk_filing: 20th century\n"+
-		"subject_json: [{\"subject\":\"Daisies\",\"authorized\":false,\"type\":\"Topical Term\"},{\"subject\":\"Subdivision map\",\"authorized\":false}]\n"+
+		"subject_json: [{\"subject\":\"Daisies\",\"authorized\":false,\"type\":\"Topical Term\"},"
+		+ "{\"subject\":\"Subdivision map\",\"authorized\":false}]\n"+
 		"subject_display: Daisies > Subdivision map\n"+
 		"authority_subject_t: Roses > 20th cEntURy\n"+
 		"fast_b: false\n";
@@ -551,9 +562,9 @@ public class SubjectTest extends DbBaseTest {
 		"subject_sub_lc_facet: Chronology\n"+
 		"subject_sub_lc_filing: chronology\n"+
 		"subject_json: [{\"subject\":\"張耒, 1054-1114\",\"authorized\":false,\"type\":\"Personal Name\"},"
-		+ "{\"subject\":\"Chronology.\",\"authorized\":false}]\n"+
+		+ "{\"subject\":\"Chronology\",\"authorized\":false}]\n"+
 		"subject_json: [{\"subject\":\"Zhang, Lei, 1054-1114\",\"authorized\":false,\"type\":\"Personal Name\"},"
-		+ "{\"subject\":\"Chronology.\",\"authorized\":false}]\n"+
+		+ "{\"subject\":\"Chronology\",\"authorized\":false}]\n"+
 		"subject_display: 張耒, 1054-1114 > Chronology\n"+
 		"subject_display: Zhang, Lei, 1054-1114 > Chronology\n"+
 		"fast_b: false\n";
@@ -606,7 +617,7 @@ public class SubjectTest extends DbBaseTest {
 
 		"subject_json: [{\"subject\":\"Recognized Vocab Term\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
 		"subject_json: [{\"subject\":\"Unspecified Vocab Term\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
-		"subject_json: [{\"subject\":\"Unspecified Vocab Term B\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
+		"subject_json: [{\"subject\":\"Unspecified Vocab Term B.\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
 		"subject_json: [{\"subject\":\"Rare & Manuscript Term\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
 		"subject_json: [{\"subject\":\"Zine Vocab Term\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
 		"subject_display: Recognized Vocab Term\n" +
@@ -650,11 +661,11 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_unk_facet: Work environment -- Design\n"+
 		"subject_topic_unk_filing: work environment 0000 design\n"+
 
-		"subject_json: [{\"subject\":\"Clothing industry--Study and teaching.\",\"authorized\":false,"
+		"subject_json: [{\"subject\":\"Clothing industry--Study and teaching\",\"authorized\":false,"
 		+ "\"type\":\"Topical Term\"}]\n"+
 		"subject_json: [{\"subject\":\"Interior decoration\",\"authorized\":false,\"type\":\"Topical Term\"},"
-		+ "{\"subject\":\"Study and teaching.\",\"authorized\":false}]\n"+
-		"subject_json: [{\"subject\":\"Work environment -- Design.\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
+		+ "{\"subject\":\"Study and teaching\",\"authorized\":false}]\n"+
+		"subject_json: [{\"subject\":\"Work environment -- Design\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
 		"subject_display: Clothing industry--Study and teaching\n"+
 		"subject_display: Interior decoration > Study and teaching\n"+
 		"subject_display: Work environment -- Design\n"+
@@ -676,7 +687,7 @@ public class SubjectTest extends DbBaseTest {
 			"subject_genr_filing: horror video games\n"+
 			"subject_genr_olacvggt_facet: Horror video games\n"+
 			"subject_genr_olacvggt_filing: horror video games\n"+
-			"subject_json: [{\"subject\":\"Horror video games.\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
+			"subject_json: [{\"subject\":\"Horror video games\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
 			"subject_display: Horror video games\n"+
 			"fast_b: false\n";
 			assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
@@ -708,7 +719,7 @@ public class SubjectTest extends DbBaseTest {
 			"subject_genr_filing: narrative video games\n"+
 			"subject_genr_vgmsng_facet: Narrative video games\n"+
 			"subject_genr_vgmsng_filing: narrative video games\n"+
-			"subject_json: [{\"subject\":\"Narrative video games.\","
+			"subject_json: [{\"subject\":\"Narrative video games\","
 			+ "\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
 			"subject_display: Narrative video games\n"+
 			"fast_b: false\n";
@@ -727,4 +738,68 @@ public class SubjectTest extends DbBaseTest {
 		assertEquals("fast_b: false\n",this.gen.generateSolrFields(rec, config).toString());
 	}
 
+	@Test
+	public void caseInsensitiveDedupe() throws SQLException, IOException {
+		MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "16939259";
+		rec.dataFields.add(new DataField(2,"650",' ','0',"‡a Feminism."));
+		rec.dataFields.add(new DataField(3,"650",' ','0',"‡a Social media."));
+		rec.dataFields.add(new DataField(4,"650",' ','7',"‡a feminism. ‡2 aat"));
+		rec.dataFields.add(new DataField(5,"650",' ','7',"‡a social media. ‡2 aat"));
+		String expected =
+		"subject_t: Feminism\n"+
+		"subject_topic_facet: Feminism\n"+
+		"subject_topic_filing: feminism\n"+
+		"subject_topic_lc_facet: Feminism\n"+
+		"subject_topic_lc_filing: feminism\n"+
+		"subject_t: Social media\n"+
+		"subject_topic_facet: Social media\n"+
+		"subject_topic_filing: social media\n"+
+		"subject_topic_lc_facet: Social media\n"+
+		"subject_topic_lc_filing: social media\n"+
+		"subject_t: feminism\n"+
+		"subject_topic_facet: feminism\n"+
+		"subject_topic_filing: feminism\n"+
+		"subject_topic_aat_facet: feminism\n"+
+		"subject_topic_aat_filing: feminism\n"+
+		"subject_t: social media\n"+
+		"subject_topic_facet: social media\n"+
+		"subject_topic_filing: social media\n"+
+		"subject_topic_aat_facet: social media\n"+
+		"subject_topic_aat_filing: social media\n"+
+		"subject_json: [{\"subject\":\"Feminism\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
+		"subject_json: [{\"subject\":\"Social media\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
+		"subject_display: Feminism\n"+
+		"subject_display: Social media\n"+
+		"fast_b: false\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+
+		rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "16444925";
+		rec.dataFields.add(new DataField(2,"655",' ','7',"‡a Poetry ‡2 fast ‡0 (OCoLC)fst01423828"));
+		rec.dataFields.add(new DataField(3,"655",' ','7',"‡a poetry. ‡2 aat"));
+		rec.dataFields.add(new DataField(4,"655",' ','7',"‡a Poetry. ‡2 lcgft"));
+		expected =
+		"subject_t: Poetry\n"+
+		"fast_genre_facet: Poetry\n"+
+		"subject_genr_facet: Poetry\n"+
+		"subject_genr_filing: poetry\n"+
+		"subject_genr_fast_facet: Poetry\n"+
+		"subject_genr_fast_filing: poetry\n"+
+		"subject_t: poetry\n"+
+		"subject_genr_facet: poetry\n"+
+		"subject_genr_filing: poetry\n"+
+		"subject_genr_aat_facet: poetry\n"+
+		"subject_genr_aat_filing: poetry\n"+
+		"subject_t: Poetry\n"+
+		"fast_genre_facet: Poetry\n"+
+		"subject_genr_facet: Poetry\n"+
+		"subject_genr_filing: poetry\n"+
+		"subject_genr_lcgft_facet: Poetry\n"+
+		"subject_genr_lcgft_filing: poetry\n"+
+		"subject_json: [{\"subject\":\"Poetry\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
+		"subject_display: Poetry\n"+
+		"fast_b: true\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+	}
 }
