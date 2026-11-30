@@ -46,7 +46,7 @@ public class Subject implements SolrFieldGenerator {
 	private static List<String> unwantedFacetValues = Arrays.asList("Electronic books");
 
 	@Override
-	public String getVersion() { return "2.10.2"; }
+	public String getVersion() { return "2.11"; }
 
 	@Override
 	public List<String> getHandledFields() {
@@ -107,15 +107,18 @@ public class Subject implements SolrFieldGenerator {
 							recordHasFAST = true;
 							h.vocab = HeadingVocab.FAST;
 							break;
-						case "lcgft":   h.vocab = HeadingVocab.LCGFT;   break;
-						case "lcsh":    h.vocab = HeadingVocab.LC;      break;
-						case "aat":     h.vocab = HeadingVocab.AAT;     break;
-						case "agrovoc": h.vocab = HeadingVocab.AGROVOC; break;
-						case "homoit":  h.vocab = HeadingVocab.HOMOIT;  break;
-						case "rbmscv":  h.vocab = HeadingVocab.RBMSCV;  break;
-						case "zst":     h.vocab = HeadingVocab.ZST;     break;
-						case "local":   h.vocab = HeadingVocab.LOCAL;   break;
-						case "ingest":  h.vocab = HeadingVocab.UNK;     break;
+						case "lcgft":    h.vocab = HeadingVocab.LCGFT;    break;
+						case "lcsh":     h.vocab = HeadingVocab.LC;       break;
+						case "aat":      h.vocab = HeadingVocab.AAT;      break;
+						case "agrovoc":  h.vocab = HeadingVocab.AGROVOC;  break;
+						case "homoit":   h.vocab = HeadingVocab.HOMOIT;   break;
+						case "rbmscv":   h.vocab = HeadingVocab.RBMSCV;   break;
+						case "zst":      h.vocab = HeadingVocab.ZST;      break;
+						case "vgmsgg":   h.vocab = HeadingVocab.VGMSGG;   break;
+						case "vgmsng":   h.vocab = HeadingVocab.VGMSNG;   break;
+						case "olacvggt": h.vocab = HeadingVocab.OLACVGGT; break;
+						case "local":    h.vocab = HeadingVocab.LOCAL;    break;
+						case "ingest":   h.vocab = HeadingVocab.UNK;      break;
 						default: h.vocab = HeadingVocab.OTHER;
 						}
 					}
@@ -475,5 +478,6 @@ public class Subject implements SolrFieldGenerator {
 		boolean is653 = false;
 		DataFieldSet fs = null;
 	}
-	private enum HeadingVocab { LC, LCJSH, LCGFT, FAST, AAT, AGROVOC, HOMOIT, MESH, ZST, RBMSCV, LOCAL, OTHER, UNK; }
+	private enum HeadingVocab { LC, LCJSH, LCGFT, FAST, AAT, AGROVOC, HOMOIT, MESH, ZST, RBMSCV,
+		VGMSGG, VGMSNG, OLACVGGT, LOCAL, OTHER, UNK; }
 }

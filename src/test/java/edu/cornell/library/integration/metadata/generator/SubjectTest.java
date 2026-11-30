@@ -661,4 +661,59 @@ public class SubjectTest extends DbBaseTest {
 		"fast_b: false\n";
 		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
 	}
+
+
+
+	@Test
+	public void videoGameVocabs() throws SQLException, IOException {
+		OLACVGGT: {
+			MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+			rec.id = "17511451";
+			rec.dataFields.add(new DataField(2,"655",' ','7',"‡a Horror video games. ‡2 olacvggt"));
+			String expected = 
+			"subject_t: Horror video games\n"+
+			"subject_genr_facet: Horror video games\n"+
+			"subject_genr_filing: horror video games\n"+
+			"subject_genr_olacvggt_facet: Horror video games\n"+
+			"subject_genr_olacvggt_filing: horror video games\n"+
+			"subject_json: [{\"subject\":\"Horror video games.\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
+			"subject_display: Horror video games\n"+
+			"fast_b: false\n";
+			assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+		}
+
+		VGMSGG: {
+			MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+			rec.id = "17511461";
+			rec.dataFields.add(new DataField(2,"655",' ','7',
+					"‡a Simulation ‡2 vgmsgg ‡0 http://metadataregistry.org/uri/gamergenre/1004"));
+			String expected = 
+			"subject_t: Simulation\n"+
+			"subject_genr_facet: Simulation\n"+
+			"subject_genr_filing: simulation\n"+
+			"subject_genr_vgmsgg_facet: Simulation\n"+
+			"subject_genr_vgmsgg_filing: simulation\n"+
+			"subject_json: [{\"subject\":\"Simulation\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
+			"subject_display: Simulation\n"+
+			"fast_b: false\n";
+			assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+		}
+
+		VGMSNG: {
+			MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+			rec.dataFields.add(new DataField(2,"655",' ','7',"‡a Narrative video games. ‡2 vgmsng"));
+			String expected = 
+			"subject_t: Narrative video games\n"+
+			"subject_genr_facet: Narrative video games\n"+
+			"subject_genr_filing: narrative video games\n"+
+			"subject_genr_vgmsng_facet: Narrative video games\n"+
+			"subject_genr_vgmsng_filing: narrative video games\n"+
+			"subject_json: [{\"subject\":\"Narrative video games.\","
+			+ "\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
+			"subject_display: Narrative video games\n"+
+			"fast_b: false\n";
+			assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+		}
+	}
+
 }
