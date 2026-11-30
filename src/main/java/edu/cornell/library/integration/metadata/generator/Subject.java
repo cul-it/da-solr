@@ -321,8 +321,10 @@ public class Subject implements SolrFieldGenerator {
 					if (h.is653) {
 						sfs.add("sixfivethree",primarySubjectTerm);
 					}
-					if (is880)  values880_json.add(json);
-					else valuesMain_json.add(json);
+					if (json != null) {
+						if (is880)  values880_json.add(json);
+						else valuesMain_json.add(json);
+					}
 
 					// tabulate subdivision sequences
 					if ( ! is880 )
@@ -420,17 +422,18 @@ public class Subject implements SolrFieldGenerator {
 		return sfs;
 	}
 
-	private String buildJsonString(String primaryTerm, List<String> dashed_terms, boolean primaryTermAuthorized,
+	private String buildJsonString(String primaryTerm, List<String> dashedTerms, boolean primaryTermAuthorized,
 			FacetValsAndAuthData facetAndAuthData, HeadingType ht) throws JsonProcessingException {
+		if (primaryTerm.isEmpty() && dashedTerms.isEmpty()) return null;
 		final List<Object> json = new ArrayList<>();
 		final Map<String,Object> subj1 = new HashMap<>();
 		subj1.put("subject", primaryTerm);
 		subj1.put("type", ht.toString());
 		subj1.put("authorized", primaryTermAuthorized);
 		json.add(subj1);
-		for (int i = 0 ; i < dashed_terms.size() ; i++) {
+		for (int i = 0 ; i < dashedTerms.size() ; i++) {
 			final Map<String,Object> subdiv = new HashMap<>();
-			subdiv.put("subject", dashed_terms.get(i));
+			subdiv.put("subject", dashedTerms.get(i));
 			subdiv.put("authorized", facetAndAuthData.authData.get(i).authorized);
 			json.add(subdiv);
 		}

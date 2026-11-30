@@ -714,6 +714,17 @@ public class SubjectTest extends DbBaseTest {
 			"fast_b: false\n";
 			assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
 		}
+
+	}
+
+	@Test
+	public void undisplayableSubjects() throws SQLException, IOException {
+		// 655‡d is not displayable, so this field has no displayable data
+		MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "7302904";
+		rec.dataFields.add(new DataField(2,"655",' ',' ',"‡d Thongs (Binding) 2rbbin"));
+		rec.dataFields.add(new DataField(3,"655",' ',' ',"‡a"));
+		assertEquals("fast_b: false\n",this.gen.generateSolrFields(rec, config).toString());
 	}
 
 }
