@@ -802,4 +802,41 @@ public class SubjectTest extends DbBaseTest {
 		"fast_b: true\n";
 		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
 	}
+
+	@Test
+	public void vocabsWithSlashes() throws SQLException, IOException {
+		MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "3641107";
+		rec.dataFields.add(new DataField(2,"600",'1','7',
+				"‡a Fortescue, Winifred (Beech), ‡c lady, ‡d 1888- ‡2 fast/NIC/NAC"));
+		String expected =
+		"qualified_vocab_facet: fast/nic/nac\n"+
+		"subject_t: Fortescue, Winifred (Beech), lady, 1888-\n"+
+		"fast_topic_facet: Fortescue, Winifred (Beech), lady, 1888-\n"+
+		"subject_pers_facet: Fortescue, Winifred (Beech), lady, 1888-\n"+
+		"subject_pers_filing: fortescue winifred beech lady 1888\n"+
+		"subject_pers_fast_facet: Fortescue, Winifred (Beech), lady, 1888-\n"+
+		"subject_pers_fast_filing: fortescue winifred beech lady 1888\n"+
+		"subject_json: [{\"subject\":\"Fortescue, Winifred (Beech), lady, 1888-\",\"authorized\":false,"
+		+ "\"type\":\"Personal Name\"}]\n"+
+		"subject_display: Fortescue, Winifred (Beech), lady, 1888-\n"+
+		"fast_b: true\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+
+		rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "4836069";
+		rec.dataFields.add(new DataField(2,"650",' ','7',
+				"‡a LGBTQ+ phobia ‡2 homoit/eng ‡0 https://en.homosaurus.org/v4/homoit0000920"));
+		expected =
+		"qualified_vocab_facet: homoit/eng\n"+
+		"subject_t: LGBTQ+ phobia\n"+
+		"subject_topic_facet: LGBTQ+ phobia\n"+
+		"subject_topic_filing: lgbtq phobia\n"+
+		"subject_topic_homoit_facet: LGBTQ+ phobia\n"+
+		"subject_topic_homoit_filing: lgbtq phobia\n"+
+		"subject_json: [{\"subject\":\"LGBTQ+ phobia\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
+		"subject_display: LGBTQ+ phobia\n"+
+		"fast_b: false\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
+	}
 }

@@ -100,7 +100,12 @@ public class Subject implements SolrFieldGenerator {
 			case '7':
 				for ( final Subfield sf : f.subfields )
 					if (sf.code.equals('2')) {
-						switch (sf.value.toLowerCase()) {
+						String vocab = sf.value.toLowerCase();
+						if (vocab.contains("/")) {
+							sfs.add("qualified_vocab_facet", vocab);
+							vocab = vocab.substring(0, vocab.indexOf('/'));
+						}
+						switch (vocab) {
 						case "fast":
 						case "fast/nic":
 						case "fast/nic/nac":
