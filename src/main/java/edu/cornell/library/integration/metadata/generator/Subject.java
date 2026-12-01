@@ -46,7 +46,7 @@ public class Subject implements SolrFieldGenerator {
 	private static List<String> unwantedFacetValues = Arrays.asList("Electronic books");
 
 	@Override
-	public String getVersion() { return "2.10.2"; }
+	public String getVersion() { return "2.11"; }
 
 	@Override
 	public List<String> getHandledFields() {
@@ -100,22 +100,30 @@ public class Subject implements SolrFieldGenerator {
 			case '7':
 				for ( final Subfield sf : f.subfields )
 					if (sf.code.equals('2')) {
-						switch (sf.value.toLowerCase()) {
+						String vocab = sf.value.toLowerCase();
+						if (vocab.contains("/")) {
+							sfs.add("qualified_vocab_facet", vocab);
+							vocab = vocab.substring(0, vocab.indexOf('/'));
+						}
+						switch (vocab) {
 						case "fast":
 						case "fast/nic":
 						case "fast/nic/nac":
 							recordHasFAST = true;
 							h.vocab = HeadingVocab.FAST;
 							break;
-						case "lcgft":   h.vocab = HeadingVocab.LCGFT;   break;
-						case "lcsh":    h.vocab = HeadingVocab.LC;      break;
-						case "aat":     h.vocab = HeadingVocab.AAT;     break;
-						case "agrovoc": h.vocab = HeadingVocab.AGROVOC; break;
-						case "homoit":  h.vocab = HeadingVocab.HOMOIT;  break;
-						case "rbmscv":  h.vocab = HeadingVocab.RBMSCV;  break;
-						case "zst":     h.vocab = HeadingVocab.ZST;     break;
-						case "local":   h.vocab = HeadingVocab.LOCAL;   break;
-						case "ingest":  h.vocab = HeadingVocab.UNK;     break;
+						case "lcgft":    h.vocab = HeadingVocab.LCGFT;    break;
+						case "lcsh":     h.vocab = HeadingVocab.LC;       break;
+						case "aat":      h.vocab = HeadingVocab.AAT;      break;
+						case "agrovoc":  h.vocab = HeadingVocab.AGROVOC;  break;
+						case "homoit":   h.vocab = HeadingVocab.HOMOIT;   break;
+						case "rbmscv":   h.vocab = HeadingVocab.RBMSCV;   break;
+						case "zst":      h.vocab = HeadingVocab.ZST;      break;
+						case "vgmsgg":   h.vocab = HeadingVocab.VGMSGG;   break;
+						case "vgmsng":   h.vocab = HeadingVocab.VGMSNG;   break;
+						case "olacvggt": h.vocab = HeadingVocab.OLACVGGT; break;
+						case "local":    h.vocab = HeadingVocab.LOCAL;    break;
+						case "ingest":   h.vocab = HeadingVocab.UNK;      break;
 						default: h.vocab = HeadingVocab.OTHER;
 						}
 					}
@@ -318,8 +326,10 @@ public class Subject implements SolrFieldGenerator {
 					if (h.is653) {
 						sfs.add("sixfivethree",primarySubjectTerm);
 					}
-					if (is880)  values880_json.add(json);
-					else valuesMain_json.add(json);
+					if (json != null) {
+						if (is880)  values880_json.add(json);
+						else valuesMain_json.add(json);
+					}
 
 					// tabulate subdivision sequences
 					if ( ! is880 )
@@ -341,8 +351,12 @@ public class Subject implements SolrFieldGenerator {
 				if (h.vocab.equals(HeadingVocab.FAST))
 					sfs.add("fast_"+facet_type+"_facet",disp);
 				if ( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH)
-					if (h.is653) keywordDisplay.add(disp.replaceAll("\\s?\\(Core\\)$", ""));
-					else         subjectDisplay.add(disp);
+					if (h.is653) {
+						String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
+						if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
+					} else {
+						if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
+					}
 			}
 			for (final String s: valuesMain_breadcrumbed) {
 				String disp = removeTrailingPunctuation(s,".");
@@ -354,8 +368,12 @@ public class Subject implements SolrFieldGenerator {
 					sfs.add("fast_"+facet_type+"_facet",disp);
 				if ( ( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH)
 					&& ! h.vocab.equals(HeadingVocab.OTHER))
-					if (h.is653) keywordDisplay.add(disp.replaceAll("\\s?\\(Core\\)$", ""));
-					else         subjectDisplay.add(disp);
+					if (h.is653) {
+						String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
+						if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
+					} else {
+						if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
+					}
 
 			}
 			for (final BrowseValue value: valuesPublicBrowse) {
@@ -395,9 +413,9 @@ public class Subject implements SolrFieldGenerator {
 					! h.vocab.equals(HeadingVocab.OTHER) &&
 					( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH ) ) {
 				for (final String s: values880_json)
-					subjectJson.add( s );
+					if ( ! subjectJson.stream().anyMatch(s::equalsIgnoreCase)) subjectJson.add( s );
 				for (final String s: valuesMain_json)
-					subjectJson.add( s );
+					if ( ! subjectJson.stream().anyMatch(s::equalsIgnoreCase)) subjectJson.add( s );
 			}
 		}
 
@@ -417,17 +435,19 @@ public class Subject implements SolrFieldGenerator {
 		return sfs;
 	}
 
-	private String buildJsonString(String primaryTerm, List<String> dashed_terms, boolean primaryTermAuthorized,
+	private String buildJsonString(String primaryTerm, List<String> dashedTerms, boolean primaryTermAuthorized,
 			FacetValsAndAuthData facetAndAuthData, HeadingType ht) throws JsonProcessingException {
+		String disp = removeTrailingPunctuation(primaryTerm,".");
+		if (disp.isEmpty() && dashedTerms.isEmpty()) return null;
 		final List<Object> json = new ArrayList<>();
 		final Map<String,Object> subj1 = new HashMap<>();
-		subj1.put("subject", primaryTerm);
+		subj1.put("subject", disp);
 		subj1.put("type", ht.toString());
 		subj1.put("authorized", primaryTermAuthorized);
 		json.add(subj1);
-		for (int i = 0 ; i < dashed_terms.size() ; i++) {
+		for (int i = 0 ; i < dashedTerms.size() ; i++) {
 			final Map<String,Object> subdiv = new HashMap<>();
-			subdiv.put("subject", dashed_terms.get(i));
+			subdiv.put("subject", removeTrailingPunctuation(dashedTerms.get(i),"."));
 			subdiv.put("authorized", facetAndAuthData.authData.get(i).authorized);
 			json.add(subdiv);
 		}
@@ -475,5 +495,6 @@ public class Subject implements SolrFieldGenerator {
 		boolean is653 = false;
 		DataFieldSet fs = null;
 	}
-	private enum HeadingVocab { LC, LCJSH, LCGFT, FAST, AAT, AGROVOC, HOMOIT, MESH, ZST, RBMSCV, LOCAL, OTHER, UNK; }
+	private enum HeadingVocab { LC, LCJSH, LCGFT, FAST, AAT, AGROVOC, HOMOIT, MESH, ZST, RBMSCV,
+		VGMSGG, VGMSNG, OLACVGGT, LOCAL, OTHER, UNK; }
 }
