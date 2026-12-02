@@ -69,6 +69,7 @@ public class Subject implements SolrFieldGenerator {
 		final Collection<String> subjectDisplay = new LinkedHashSet<>();
 		final Collection<String> subjectJson = new LinkedHashSet<>();
 		final Collection<String> keywordDisplay = new LinkedHashSet<>();
+		final Set<String> identifiedVocabs = new TreeSet<>();
 		final Set<String> authorityAltForms = new TreeSet<>();
 		final Set<String> authorityAltFormsCJK = new TreeSet<>();
 
@@ -101,6 +102,7 @@ public class Subject implements SolrFieldGenerator {
 				for ( final Subfield sf : f.subfields )
 					if (sf.code.equals('2')) {
 						String vocab = sf.value.toLowerCase();
+						identifiedVocabs.add(vocab);
 						if (vocab.contains("/")) {
 							sfs.add("qualified_vocab_facet", vocab);
 							vocab = vocab.substring(0, vocab.indexOf('/'));
@@ -131,6 +133,7 @@ public class Subject implements SolrFieldGenerator {
 			}
 			h.fs = fs;
 			taggedFields.add(h);
+			identifiedVocabs.add(h.vocab.toString());
 		}
 		for( final Heading h : taggedFields) {
 			final Set<String> values880_breadcrumbed = new LinkedHashSet<>();
@@ -421,6 +424,8 @@ public class Subject implements SolrFieldGenerator {
 
 		sfs.add( "fast_b", recordHasFAST );
 
+		for (String vocab : identifiedVocabs)
+			sfs.add("identified_vocab_facet", vocab);
 		for (String json : subjectJson)
 			sfs.add("subject_json",json);
 		for (String display : subjectDisplay)

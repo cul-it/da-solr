@@ -48,6 +48,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_lc_filing: submerged lands 0000 united states\n"+
 		"subject_sub_lc_facet: United States\n"+
 		"subject_sub_lc_filing: united states\n"+
+		"identified_vocab_facet: LC\n"+
 		"subject_json: [{\"subject\":\"Submerged lands\",\"authorized\":true,\"type\":\"Topical Term\"},"
 		+ "{\"subject\":\"United States\",\"authorized\":false}]\n"+
 		"subject_display: Submerged lands > United States\n"+
@@ -82,6 +83,9 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_filing: submerged lands\n"+
 		"subject_topic_fast_facet: Submerged lands\n"+
 		"subject_topic_fast_filing: submerged lands\n"+
+		"identified_vocab_facet: FAST\n"+
+		"identified_vocab_facet: LC\n"+
+		"identified_vocab_facet: fast\n"+
 		"subject_json: [{\"subject\":\"Submerged lands\",\"authorized\":true,\"type\":\"Topical Term\"},"
 		+ "{\"subject\":\"United States\",\"authorized\":false}]\n"+
 		"subject_display: Submerged lands > United States\n"+
@@ -104,6 +108,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_era_filing: 2000 2099\n"+
 		"subject_era_fast_facet: 2000-2099\n"+
 		"subject_era_fast_filing: 2000 2099\n"+
+		"identified_vocab_facet: FAST\n"+
+		"identified_vocab_facet: fast\n"+
 		"subject_json: [{\"subject\":\"2000-2099\",\"authorized\":false,\"type\":\"Chronological Term\"}]\n"+
 		"subject_display: 2000 - 2099\n"+
 		"fast_b: true\n";
@@ -121,6 +127,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_era_filing: 1900 1999\n" +
 		"subject_era_fast_facet: 1900 - 1999\n" + 
 		"subject_era_fast_filing: 1900 1999\n" +
+		"identified_vocab_facet: FAST\n"+
+		"identified_vocab_facet: fast\n"+
 		"subject_json: [{\"subject\":\"1900 - 1999\",\"authorized\":false,\"type\":\"Chronological Term\"}]\n" + 
 		"subject_display: 1900 - 1999\n" + 
 		"fast_b: true\n";
@@ -140,6 +148,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_work_lc_filing: jesuits congregatio generalis 32nd 1974 1975 rome italy 0000 decree four\n"+
 		"subject_corp_lc_facet: Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy)\n"+
 		"subject_corp_lc_filing: jesuits congregatio generalis 32nd 1974 1975 rome italy\n"+
+		"identified_vocab_facet: LC\n"+
 		"subject_json: [{\"subject\":\"Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy). | Decree Four\","
 		+ "\"authorized\":true,\"type\":\"Work\"}]\n"+
 		"subject_display: Jesuits. Congregatio Generalis (32nd : 1974-1975 : Rome, Italy). | Decree Four\n"+
@@ -158,6 +167,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_work_lc_filing: bible 0000 paraphrases ot english\n"+
 		"subject_corp_lc_facet: Bible\n"+
 		"subject_corp_lc_filing: bible\n"+
+		"identified_vocab_facet: LC\n"+
 		"subject_json: [{\"subject\":\"Bible. | Paraphrases. O.T. English\","
 		+ "\"authorized\":false,\"type\":\"Work\"}]\n"+
 		"subject_display: Bible. | Paraphrases. O.T. English\n"+
@@ -177,6 +187,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_work_lc_filing: mill john stuart 1806 1873 0000 system of logic\n"+
 		"subject_pers_lc_facet: Mill, John Stuart, 1806-1873\n"+
 		"subject_pers_lc_filing: mill john stuart 1806 1873\n"+
+		"identified_vocab_facet: LC\n"+
 		"subject_json: [{\"subject\":\"Mill, John Stuart, 1806-1873. | System of logic\",\"authorized\":false,\"type\":\"Work\"}]\n"+
 		"subject_display: Mill, John Stuart, 1806-1873. | System of logic\n"+
 		"fast_b: false\n";
@@ -205,6 +216,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_corp_lc_filing: asahi shinbun 0000 indexes\n"+
 		"subject_sub_lc_facet: Indexes\n"+
 		"subject_sub_lc_filing: indexes\n"+
+		"identified_vocab_facet: LC\n"+
 		"subject_json: [{\"subject\":\"朝日新聞\",\"authorized\":false,\"type\":\"Corporate Name\"},"
 		+ "{\"subject\":\"Indexes\",\"authorized\":false}]\n"+
 		"subject_json: [{\"subject\":\"Asahi Shinbun\",\"authorized\":false,\"type\":\"Corporate Name\"},"
@@ -224,6 +236,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_filing: electronic books\n"+
 		"subject_topic_unk_facet: Electronic books\n"+
 		"subject_topic_unk_filing: electronic books\n"+
+		"identified_vocab_facet: UNK\n"+
 		"subject_json: [{\"subject\":\"Electronic books\",\"authorized\":true,\"type\":\"Topical Term\"}]\n"+
 		"subject_display: Electronic books\n"+
 		"authority_subject_t: Books in machine-readable form\n"+
@@ -246,6 +259,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_gen_filing: textiles and fashion design\n"+
 		"subject_gen_unk_facet: Textiles and Fashion Design\n"+
 		"subject_gen_unk_filing: textiles and fashion design\n"+
+		"identified_vocab_facet: UNK\n"+
 		"keyword_display: Textiles and Fashion Design\n"+
 		"fast_b: false\n";
 		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
@@ -263,6 +277,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_gen_filing: art and architecture\n" +
 		"subject_gen_unk_facet: Art and Architecture\n" +
 		"subject_gen_unk_filing: art and architecture\n" +
+		"identified_vocab_facet: UNK\n"+
 		"keyword_display: Art and Architecture\n" +
 		"fast_b: false\n";
 		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
@@ -437,6 +452,14 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_fast_facet: Illegal aliens\n" + 
 		"subject_topic_fast_filing: illegal aliens\n" + 
 
+		"identified_vocab_facet: FAST\n"+
+		"identified_vocab_facet: LC\n"+
+		"identified_vocab_facet: OTHER\n"+
+		"identified_vocab_facet: UNK\n"+
+		"identified_vocab_facet: bisacsh\n"+
+		"identified_vocab_facet: fast\n"+
+		"identified_vocab_facet: sears\n"+
+
 		"subject_json: [{\"subject\":\"Undocumented immigrants\",\"authorized\":false,\"type\":\"Topical Term\"},"
 		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
 		"subject_json: [{\"subject\":\"Undocumented immigrants\",\"authorized\":false,\"type\":\"Topical Term\"},"
@@ -515,6 +538,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_unk_filing: roses 0000 20th century\n"+
 		"subject_sub_unk_facet: 20th cEntURy\n"+
 		"subject_sub_unk_filing: 20th century\n"+
+		"identified_vocab_facet: UNK\n"+
 		"subject_json: [{\"subject\":\"Daisies\",\"authorized\":false,\"type\":\"Topical Term\"},"
 		+ "{\"subject\":\"Subdivision map\",\"authorized\":false}]\n"+
 		"subject_display: Daisies > Subdivision map\n"+
@@ -530,6 +554,8 @@ public class SubjectTest extends DbBaseTest {
 		rec.dataFields.add(new DataField(1,"650",' ','7',"‡a 子部 ‡x 小說家類. ‡2 sk"));
 		String expected =
 		"subject_t: 子部 > 小說家類\n"+
+		"identified_vocab_facet: OTHER\n"+
+		"identified_vocab_facet: sk\n"+
 		"fast_b: false\n";
 		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
 	}
@@ -561,6 +587,7 @@ public class SubjectTest extends DbBaseTest {
 		"subject_pers_lc_filing: zhang lei 1054 1114 0000 chronology\n"+
 		"subject_sub_lc_facet: Chronology\n"+
 		"subject_sub_lc_filing: chronology\n"+
+		"identified_vocab_facet: LC\n"+
 		"subject_json: [{\"subject\":\"張耒, 1054-1114\",\"authorized\":false,\"type\":\"Personal Name\"},"
 		+ "{\"subject\":\"Chronology\",\"authorized\":false}]\n"+
 		"subject_json: [{\"subject\":\"Zhang, Lei, 1054-1114\",\"authorized\":false,\"type\":\"Personal Name\"},"
@@ -615,6 +642,16 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_zst_facet: Zine Vocab Term\n" +
 		"subject_topic_zst_filing: zine vocab term\n" +
 
+		"identified_vocab_facet: AAT\n"+
+		"identified_vocab_facet: OTHER\n"+
+		"identified_vocab_facet: RBMSCV\n"+
+		"identified_vocab_facet: UNK\n"+
+		"identified_vocab_facet: ZST\n"+
+		"identified_vocab_facet: aat\n"+
+		"identified_vocab_facet: rbmscv\n"+
+		"identified_vocab_facet: unrec\n"+
+		"identified_vocab_facet: zst\n"+
+
 		"subject_json: [{\"subject\":\"Recognized Vocab Term\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
 		"subject_json: [{\"subject\":\"Unspecified Vocab Term\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
 		"subject_json: [{\"subject\":\"Unspecified Vocab Term B.\",\"authorized\":false,\"type\":\"Topical Term\"}]\n" +
@@ -661,6 +698,10 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_unk_facet: Work environment -- Design\n"+
 		"subject_topic_unk_filing: work environment 0000 design\n"+
 
+		"identified_vocab_facet: LC\n"+
+		"identified_vocab_facet: UNK\n"+
+		"identified_vocab_facet: ingest\n"+
+
 		"subject_json: [{\"subject\":\"Clothing industry--Study and teaching\",\"authorized\":false,"
 		+ "\"type\":\"Topical Term\"}]\n"+
 		"subject_json: [{\"subject\":\"Interior decoration\",\"authorized\":false,\"type\":\"Topical Term\"},"
@@ -687,6 +728,8 @@ public class SubjectTest extends DbBaseTest {
 			"subject_genr_filing: horror video games\n"+
 			"subject_genr_olacvggt_facet: Horror video games\n"+
 			"subject_genr_olacvggt_filing: horror video games\n"+
+			"identified_vocab_facet: OLACVGGT\n"+
+			"identified_vocab_facet: olacvggt\n"+
 			"subject_json: [{\"subject\":\"Horror video games\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
 			"subject_display: Horror video games\n"+
 			"fast_b: false\n";
@@ -704,6 +747,8 @@ public class SubjectTest extends DbBaseTest {
 			"subject_genr_filing: simulation\n"+
 			"subject_genr_vgmsgg_facet: Simulation\n"+
 			"subject_genr_vgmsgg_filing: simulation\n"+
+			"identified_vocab_facet: VGMSGG\n"+
+			"identified_vocab_facet: vgmsgg\n"+
 			"subject_json: [{\"subject\":\"Simulation\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
 			"subject_display: Simulation\n"+
 			"fast_b: false\n";
@@ -719,6 +764,8 @@ public class SubjectTest extends DbBaseTest {
 			"subject_genr_filing: narrative video games\n"+
 			"subject_genr_vgmsng_facet: Narrative video games\n"+
 			"subject_genr_vgmsng_filing: narrative video games\n"+
+			"identified_vocab_facet: VGMSNG\n"+
+			"identified_vocab_facet: vgmsng\n"+
 			"subject_json: [{\"subject\":\"Narrative video games\","
 			+ "\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
 			"subject_display: Narrative video games\n"+
@@ -735,7 +782,10 @@ public class SubjectTest extends DbBaseTest {
 		rec.id = "7302904";
 		rec.dataFields.add(new DataField(2,"655",' ',' ',"‡d Thongs (Binding) 2rbbin"));
 		rec.dataFields.add(new DataField(3,"655",' ',' ',"‡a"));
-		assertEquals("fast_b: false\n",this.gen.generateSolrFields(rec, config).toString());
+		String expected =
+		"identified_vocab_facet: UNK\n"+
+		"fast_b: false\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, config).toString());
 	}
 
 	@Test
@@ -767,6 +817,9 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_filing: social media\n"+
 		"subject_topic_aat_facet: social media\n"+
 		"subject_topic_aat_filing: social media\n"+
+		"identified_vocab_facet: AAT\n"+
+		"identified_vocab_facet: LC\n"+
+		"identified_vocab_facet: aat\n"+
 		"subject_json: [{\"subject\":\"Feminism\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
 		"subject_json: [{\"subject\":\"Social media\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
 		"subject_display: Feminism\n"+
@@ -797,6 +850,12 @@ public class SubjectTest extends DbBaseTest {
 		"subject_genr_filing: poetry\n"+
 		"subject_genr_lcgft_facet: Poetry\n"+
 		"subject_genr_lcgft_filing: poetry\n"+
+		"identified_vocab_facet: AAT\n"+
+		"identified_vocab_facet: FAST\n"+
+		"identified_vocab_facet: LCGFT\n"+
+		"identified_vocab_facet: aat\n"+
+		"identified_vocab_facet: fast\n"+
+		"identified_vocab_facet: lcgft\n"+
 		"subject_json: [{\"subject\":\"Poetry\",\"authorized\":false,\"type\":\"Genre/Form Term\"}]\n"+
 		"subject_display: Poetry\n"+
 		"fast_b: true\n";
@@ -817,6 +876,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_pers_filing: fortescue winifred beech lady 1888\n"+
 		"subject_pers_fast_facet: Fortescue, Winifred (Beech), lady, 1888-\n"+
 		"subject_pers_fast_filing: fortescue winifred beech lady 1888\n"+
+		"identified_vocab_facet: FAST\n"+
+		"identified_vocab_facet: fast/nic/nac\n"+
 		"subject_json: [{\"subject\":\"Fortescue, Winifred (Beech), lady, 1888-\",\"authorized\":false,"
 		+ "\"type\":\"Personal Name\"}]\n"+
 		"subject_display: Fortescue, Winifred (Beech), lady, 1888-\n"+
@@ -834,6 +895,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_topic_filing: lgbtq phobia\n"+
 		"subject_topic_homoit_facet: LGBTQ+ phobia\n"+
 		"subject_topic_homoit_filing: lgbtq phobia\n"+
+		"identified_vocab_facet: HOMOIT\n"+
+		"identified_vocab_facet: homoit/eng\n"+
 		"subject_json: [{\"subject\":\"LGBTQ+ phobia\",\"authorized\":false,\"type\":\"Topical Term\"}]\n"+
 		"subject_display: LGBTQ+ phobia\n"+
 		"fast_b: false\n";
