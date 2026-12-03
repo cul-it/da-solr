@@ -134,7 +134,7 @@ public class Headings2Solr {
 					doc.addField("authority", ! as.equals(AuthorityStatus.NONE) );
 					doc.addField("mainEntry", as.equals(AuthorityStatus.MAIN) );
 					if (as.equals(AuthorityStatus.MAIN))
-						doc.addField("auth_ids", ad.identifiersJson);
+						doc.addField("auth_ids_json", ad.identifiersJson);
 					doc.addField("notes", getNotes(this.connection, id));
 					String rda = getRda(id);
 					if (rda != null) doc.addField("rda_json", rda);
