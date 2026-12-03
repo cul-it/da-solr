@@ -191,7 +191,7 @@ public class Headings2Solr {
 								"  FROM authority_source s, authority a"+
 								" WHERE a.id = 12"+
 								"   AND a.source = s.id");
-					getAuthIdsPstmt.setInt(1, isAuthRs.getInt("authority_id"));
+					getAuthIdsPstmt.setInt(1, isAuthRs.getInt("id"));
 					try (ResultSet getAuthIdsRs = getAuthIdsPstmt.executeQuery()) {
 						while (getAuthIdsRs.next())
 							identifiers.add(Map.of(getAuthIdsRs.getString("source"),getAuthIdsRs.getString("id")));
