@@ -129,9 +129,12 @@ public class Headings2Solr {
 					if ( ! hc.equals(HeadingCategory.AUTHORTITLE))
 						doc.addField("headingTypeDesc", ht.toString());
 					doc.addField("blacklightField", blacklightFields.get(hc).get(ht));
-					AuthorityStatus as = getIsAuthorized(id);
+					AuthorityData ad = getIsAuthorized(id);
+					AuthorityStatus as = ad.status();
 					doc.addField("authority", ! as.equals(AuthorityStatus.NONE) );
 					doc.addField("mainEntry", as.equals(AuthorityStatus.MAIN) );
+					if (as.equals(AuthorityStatus.MAIN))
+						doc.addField("auth_ids", ad.identifiersJson);
 					doc.addField("notes", getNotes(this.connection, id));
 					String rda = getRda(id);
 					if (rda != null) doc.addField("rda_json", rda);
@@ -164,26 +167,42 @@ public class Headings2Solr {
 		return null;
 	}
 
-	// TODO Expand this to include authority identifiers in Solr args
-	private static PreparedStatement isAuth_pstmt = null;
-	private AuthorityStatus getIsAuthorized(int id) throws SQLException {
+	private static PreparedStatement isAuthPstmt = null;
+	private static PreparedStatement getAuthIdsPstmt = null;
+	private AuthorityData getIsAuthorized(int id) throws SQLException, JsonProcessingException {
 		AuthorityStatus as = AuthorityStatus.NONE;
-		if ( isAuth_pstmt == null )
-			isAuth_pstmt = this.connection.prepareStatement(
-					"SELECT main_entry FROM authority2heading"+
+		List<Map<String,String>> identifiers = new ArrayList<>();
+		if ( isAuthPstmt == null )
+			isAuthPstmt = this.connection.prepareStatement(
+					"SELECT main_entry, authority_id FROM authority2heading"+
 					" WHERE heading_id = ?" );
-		isAuth_pstmt.setInt(1, id);
-		isAuth_pstmt.execute();
-		try ( ResultSet rs = isAuth_pstmt.getResultSet() ) {
-			while (rs.next())
-				if ( rs.getBoolean("main_entry") )
+		isAuthPstmt.setInt(1, id);
+		isAuthPstmt.execute();
+		try ( ResultSet isAuthRs = isAuthPstmt.getResultSet() ) {
+			while (isAuthRs.next())
+				if ( isAuthRs.getBoolean("main_entry") ) {
 					as = AuthorityStatus.MAIN;
-				else if ( as.equals(AuthorityStatus.NONE) )
+					if ( getAuthIdsPstmt == null )
+						getAuthIdsPstmt = this.connection.prepareStatement(
+								"SELECT s.name source , a.nativeId id"+
+								"  FROM authority_source s, authority a"+
+								" WHERE a.id = 12"+
+								"   AND a.source = s.id");
+					getAuthIdsPstmt.setInt(1, isAuthRs.getInt("authority_id"));
+					try (ResultSet getAuthIdsRs = getAuthIdsPstmt.executeQuery()) {
+						while (getAuthIdsRs.next())
+							identifiers.add(Map.of(getAuthIdsRs.getString("source"),getAuthIdsRs.getString("id")));
+					}
+				} else if ( as.equals(AuthorityStatus.NONE) )
 					as = AuthorityStatus.XREF;
 		}
-		return as;
+		return new AuthorityData(as, mapper.writeValueAsString(identifiers));
 	}
 	private enum AuthorityStatus{ MAIN, XREF, NONE; }
+	private record AuthorityData (
+		AuthorityStatus status,
+		String identifiersJson
+	){}
 
 
 	private static PreparedStatement ref_pstmt = null;
