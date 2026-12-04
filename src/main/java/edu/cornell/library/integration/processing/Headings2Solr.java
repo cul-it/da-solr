@@ -88,7 +88,8 @@ public class Headings2Solr {
 
 	private void findWorks(Http2SolrClient solr , HeadingCategory hc)
 			throws SolrServerException, IOException, SQLException {
-		Set<Integer> headingIds = new HashSet<>(); 
+		Set<Integer> headingIds = new HashSet<>();
+		System.out.println(hc.toString()+": "+hc.dbField());
 
 		Collection<SolrInputDocument> docs = new ArrayList<>();
 		Date mostRecentDate = getMostRecentSolrDate( solr );
@@ -111,6 +112,7 @@ public class Headings2Solr {
 				try ( ResultSet rs = stmt.getResultSet() ) {
 					while (rs.next()) headingIds.add(rs.getInt(1));
 				}
+				System.out.format("%d headings identified for index\n", headingIds.size());
 			}
 			for ( Integer id : headingIds) {
 				getHeadingStmt.setInt(1, id);
@@ -119,6 +121,7 @@ public class Headings2Solr {
 						SolrInputDocument doc = new SolrInputDocument();
 						doc.addField("id", id);
 						doc.addField("heading", rs.getString("heading"));
+						System.out.println(rs.getString("heading"));
 						doc.addField("headingSort", rs.getString("sort"));
 						References xrefs = getXRefs(id, hc);
 						if (xrefs.seeJson != null)
