@@ -16,7 +16,7 @@ public class CopyCachedFolioRecordsToTestCache {
 
 		Config config = Config.loadConfig(requiredArgs);
 
-		List<String> instanceHrids = Arrays.asList("5043174");
+		List<String> instanceHrids = Arrays.asList("2081740");
 
 		try (Connection inventoryProd = config.getDatabaseConnection("InventoryProd");
 				Connection inventoryTest = config.getDatabaseConnection("InventoryTest"); ) {
@@ -27,9 +27,23 @@ public class CopyCachedFolioRecordsToTestCache {
 			List<String> itemHrids = copyItems(  inventoryProd, inventoryTest, holdingHrids);
 			copyLoans(  inventoryProd, inventoryTest, itemHrids);
 			copyRequests(  inventoryProd, inventoryTest, itemHrids);
+
+			queueProcessing( inventoryTest, instanceHrids );
 		}
 
 
+	}
+
+
+	private static void queueProcessing(Connection inventoryTest, List<String> instanceHrids) throws SQLException {
+		try(PreparedStatement pstmt = inventoryTest.prepareStatement(
+				"INSERT INTO generationQueue (hrid, priority, cause) VALUES (? , 1, 'New record for test index')")){
+			for (String hrid : instanceHrids) {
+				pstmt.setString(1, hrid);
+				pstmt.executeUpdate();
+			}
+		}
+		
 	}
 
 
