@@ -18,7 +18,7 @@ import edu.cornell.library.integration.utilities.SolrFields;
 public class SimpleProc implements SolrFieldGenerator {
 
 	@Override
-	public String getVersion() { return "1.6.2"; }
+	public String getVersion() { return "1.7"; }
 
 	@Override
 	public List<String> getHandledFields() {
