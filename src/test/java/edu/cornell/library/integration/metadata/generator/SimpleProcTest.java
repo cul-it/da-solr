@@ -456,4 +456,42 @@ public class SimpleProcTest {
 		assertEquals(expected,this.gen.generateNonMarcSolrFields(instance, null).toString());
 	}
 
+	@Test
+	public void bindingNoteCornell() throws SQLException, IOException {
+		MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "1234385";
+		rec.dataFields.add(new DataField(1,"563",' ',' ',
+				"‡a RMC copy: Faded brown printed wrappers over boards. Tan cloth spine."
+				+ " Publisher's advertisements on back cover. ‡5 NIC"));
+		// This $5 is telling us that this note is specific to our copy of the book (or one of them)
+		String expected =
+		"notes_display: RMC copy: Faded brown printed wrappers over boards. Tan cloth spine. "
+		+ "Publisher's advertisements on back cover.\n"+
+		"notes_t: RMC copy: Faded brown printed wrappers over boards. Tan cloth spine. "
+		+ "Publisher's advertisements on back cover.\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, null).toString());
+		}
+
+	@Test
+	public void bindingNoteNonCornell() throws SQLException, IOException {
+		MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "10316061";
+		rec.dataFields.add(new DataField(1,"563",' ',' ',
+				"‡a Bound in cardboard covers with hand-drawn cover art and title. ‡5 ICN"));
+		// As this note referes to Harvard's copy, it isn't helpful for us to display
+		assertEquals("",this.gen.generateSolrFields(rec, null).toString());
+	}
+
+	@Test
+	public void bindingNoteNoInstitution() throws SQLException, IOException {
+		MarcRecord rec = new MarcRecord(MarcRecord.RecordType.BIBLIOGRAPHIC);
+		rec.id = "10446342";
+		rec.dataFields.add(new DataField(1,"563",' ',' ',
+				"‡a Publisher's illustrated dark blue cloth, after a design by Peterson."));
+		// With no $5, this note ought to describe the entire edition
+		String expected =
+		"notes_display: Publisher's illustrated dark blue cloth, after a design by Peterson.\n"+
+		"notes_t: Publisher's illustrated dark blue cloth, after a design by Peterson.\n";
+		assertEquals(expected,this.gen.generateSolrFields(rec, null).toString());
+	}
 }
