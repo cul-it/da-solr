@@ -110,7 +110,7 @@
       <str name="fl">
         heading,headingSearch,see,alternateForm,seeAlso,headingTypeDesc,notes,
         rda_json,counts_json,count,blacklightField,
-        authority,mainEntry
+        authority,mainEntry,auth_ids_json
       </str>
       <str name="df">headingSort</str>
       <str name="sort">headingSort asc,count desc</str>
@@ -127,7 +127,7 @@
       <str name="fl">
         heading,headingSearch,see,alternateForm,seeAlso,headingTypeDesc,notes,
         rda_json,counts_json,count,blacklightField,
-        authority,mainEntry
+        authority,mainEntry,auth_ids_json
       </str>
       <str name="df">headingSort</str>
       <str name="sort">headingSort desc,count asc</str>
