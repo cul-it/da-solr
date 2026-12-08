@@ -475,8 +475,6 @@ public class SubjectTest extends DbBaseTest {
 		+ "{\"subject\":\"Government policy\",\"authorized\":false}]\n" + 
 		"subject_json: [{\"subject\":\"Emigration and immigration law\",\"authorized\":true,\"type\":\"Topical Term\"},"
 		+ "{\"subject\":\"United States\",\"authorized\":true}]\n" + 
-		"subject_json: [{\"subject\":\"Immigration law\",\"authorized\":false,\"type\":\"Topical Term\"},"
-		+ "{\"subject\":\"United States\",\"authorized\":false}]\n" + 
 
 		"subject_display: Undocumented immigrants > United States\n" + 
 		"subject_display: Undocumented immigrants > Government policy > United States\n" + 
@@ -484,8 +482,6 @@ public class SubjectTest extends DbBaseTest {
 		"subject_display: Undocumented immigrant children > Government policy > United States\n" + 
 		"subject_display: United States > Emigration and immigration > Government policy\n" + 
 		"subject_display: Emigration and immigration law > United States\n" + 
-//		"subject_display: POLITICAL SCIENCE > American Government\n" + 
-		"subject_display: Immigration law > United States\n" + 
 
 		"authority_subject_t: Administration\n" + 
 		"authority_subject_t: Aliens > Legal status, laws, etc.\n" + 
@@ -677,8 +673,8 @@ public class SubjectTest extends DbBaseTest {
 		"subject_t: Clothing industry--Study and teaching\n"+
 		"subject_topic_facet: Clothing industry--Study and teaching\n"+
 		"subject_topic_filing: clothing industry 0000 study and teaching\n"+
-		"subject_topic_unk_facet: Clothing industry--Study and teaching\n"+
-		"subject_topic_unk_filing: clothing industry 0000 study and teaching\n"+
+		"subject_topic_ingest_facet: Clothing industry--Study and teaching\n"+
+		"subject_topic_ingest_filing: clothing industry 0000 study and teaching\n"+
 
 		"subject_t: Interior decoration > Study and teaching\n"+
 		"subject_topic_facet: Interior decoration\n"+
@@ -695,11 +691,11 @@ public class SubjectTest extends DbBaseTest {
 		"subject_t: Work environment -- Design\n"+
 		"subject_topic_facet: Work environment -- Design\n"+
 		"subject_topic_filing: work environment 0000 design\n"+
-		"subject_topic_unk_facet: Work environment -- Design\n"+
-		"subject_topic_unk_filing: work environment 0000 design\n"+
+		"subject_topic_ingest_facet: Work environment -- Design\n"+
+		"subject_topic_ingest_filing: work environment 0000 design\n"+
 
+		"identified_vocab_facet: INGEST\n"+
 		"identified_vocab_facet: LC\n"+
-		"identified_vocab_facet: UNK\n"+
 		"identified_vocab_facet: ingest\n"+
 
 		"subject_json: [{\"subject\":\"Clothing industry--Study and teaching\",\"authorized\":false,"
