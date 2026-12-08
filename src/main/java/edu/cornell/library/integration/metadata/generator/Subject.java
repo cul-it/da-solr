@@ -46,7 +46,7 @@ public class Subject implements SolrFieldGenerator {
 	private static List<String> unwantedFacetValues = Arrays.asList("Electronic books");
 
 	@Override
-	public String getVersion() { return "2.11"; }
+	public String getVersion() { return "2.12"; }
 
 	@Override
 	public List<String> getHandledFields() {
@@ -65,6 +65,7 @@ public class Subject implements SolrFieldGenerator {
 	public SolrFields generateSolrFields( MarcRecord rec, Config config ) throws SQLException, IOException {
 		boolean recordHasFAST = false;
 		boolean recordHasLCSH = false;
+		boolean recordHasLCSH65x = false;
 		final Collection<Heading> taggedFields = new LinkedHashSet<>();
 		final Collection<String> subjectDisplay = new LinkedHashSet<>();
 		final Collection<String> subjectJson = new LinkedHashSet<>();
@@ -83,8 +84,10 @@ public class Subject implements SolrFieldGenerator {
 			final DataField f = fs.getFields().get(fs.getFields().size()-1);
 			switch (f.ind2) {
 			case '0':
-				h.vocab = HeadingVocab.LC;
-				recordHasLCSH = true;
+				if ( ! f.mainTag.equals("653")) {
+					h.vocab = HeadingVocab.LC;
+					recordHasLCSH = true;
+				}
 				break;
 			case '1':
 				h.vocab = HeadingVocab.LCJSH;
@@ -109,8 +112,6 @@ public class Subject implements SolrFieldGenerator {
 						}
 						switch (vocab) {
 						case "fast":
-						case "fast/nic":
-						case "fast/nic/nac":
 							recordHasFAST = true;
 							h.vocab = HeadingVocab.FAST;
 							break;
@@ -125,7 +126,7 @@ public class Subject implements SolrFieldGenerator {
 						case "vgmsng":   h.vocab = HeadingVocab.VGMSNG;   break;
 						case "olacvggt": h.vocab = HeadingVocab.OLACVGGT; break;
 						case "local":    h.vocab = HeadingVocab.LOCAL;    break;
-						case "ingest":   h.vocab = HeadingVocab.UNK;      break;
+						case "ingest":   h.vocab = HeadingVocab.INGEST;   break;
 						default: h.vocab = HeadingVocab.OTHER;
 						}
 					}
@@ -186,16 +187,19 @@ public class Subject implements SolrFieldGenerator {
 					main_fields = "abcd";
 					dashed_fields = "vxyz";
 					ht = HeadingType.TOPIC;
+					if (h.vocab.equals(HeadingVocab.LC)) recordHasLCSH65x = true;
 					break;
 				case "651":
 					main_fields = "a";
 					dashed_fields = "vxyz";
 					facet_type = "geo";
 					ht = HeadingType.GEONAME;
+					if (h.vocab.equals(HeadingVocab.LC)) recordHasLCSH65x = true;
 					break;
 				case "653":
 					h.is653 = true;
 					main_fields = "a";
+					h.vocab = HeadingVocab.UNK;
 					break;
 				case "654":
 					main_fields = "abe";
@@ -207,6 +211,7 @@ public class Subject implements SolrFieldGenerator {
 					dashed_fields = "vxyz";
 					facet_type = "genre";
 					ht = HeadingType.GENRE;
+					if (h.vocab.equals(HeadingVocab.LC)) recordHasLCSH65x = true;
 					break;
 				case "656":
 					main_fields = "ak";
@@ -353,13 +358,15 @@ public class Subject implements SolrFieldGenerator {
 				sfs.add("subject_t",disp);
 				if (h.vocab.equals(HeadingVocab.FAST))
 					sfs.add("fast_"+facet_type+"_facet",disp);
-				if ( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH)
-					if (h.is653) {
-						String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
-						if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
-					} else {
-						if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
-					}
+				if ( h.vocab.equals(HeadingVocab.FAST) && recordHasLCSH ) continue;
+				if ( h.vocab.equals(HeadingVocab.UNK) && recordHasLCSH65x ) continue;
+				if ( h.vocab.equals(HeadingVocab.OTHER) ) continue;
+				if (h.is653) {
+					String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
+					if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
+				} else {
+					if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
+				}
 			}
 			for (final String s: valuesMain_breadcrumbed) {
 				String disp = removeTrailingPunctuation(s,".");
@@ -369,15 +376,15 @@ public class Subject implements SolrFieldGenerator {
 				if (h.vocab.equals(HeadingVocab.FAST)
 						|| (h.vocab.equals(HeadingVocab.LCGFT) && facet_type.equals("genre")))
 					sfs.add("fast_"+facet_type+"_facet",disp);
-				if ( ( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH)
-					&& ! h.vocab.equals(HeadingVocab.OTHER))
-					if (h.is653) {
-						String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
-						if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
-					} else {
-						if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
-					}
-
+				if ( h.vocab.equals(HeadingVocab.FAST) && recordHasLCSH ) continue;
+				if ( h.vocab.equals(HeadingVocab.UNK) && recordHasLCSH65x ) continue;
+				if ( h.vocab.equals(HeadingVocab.OTHER) ) continue;
+				if (h.is653) {
+					String woCore = disp.replaceAll("\\s?\\(Core\\)$", "");
+					if (! keywordDisplay.stream().anyMatch(woCore::equalsIgnoreCase)) keywordDisplay.add(woCore);
+				} else {
+					if (! subjectDisplay.stream().anyMatch(disp::equalsIgnoreCase)) subjectDisplay.add(disp);
+				}
 			}
 			for (final BrowseValue value: valuesPublicBrowse) {
 				if (ht != null) {
@@ -412,9 +419,9 @@ public class Subject implements SolrFieldGenerator {
 				sfs.add("subject_"+parentHt.abbrev()+"_"+vocab+"_filing",getFilingForm(value));
 			}
 
-			if ( ! h.is653 &&
-					! h.vocab.equals(HeadingVocab.OTHER) &&
-					( ! h.vocab.equals(HeadingVocab.FAST) || ! recordHasLCSH ) ) {
+			if ( h.vocab.equals(HeadingVocab.FAST) && recordHasLCSH ) continue;
+			if ( h.vocab.equals(HeadingVocab.UNK) && recordHasLCSH65x ) continue;
+			if ( ! h.is653 && ! h.vocab.equals(HeadingVocab.OTHER) ) {
 				for (final String s: values880_json)
 					if ( ! subjectJson.stream().anyMatch(s::equalsIgnoreCase)) subjectJson.add( s );
 				for (final String s: valuesMain_json)
@@ -501,5 +508,5 @@ public class Subject implements SolrFieldGenerator {
 		DataFieldSet fs = null;
 	}
 	private enum HeadingVocab { LC, LCJSH, LCGFT, FAST, AAT, AGROVOC, HOMOIT, MESH, ZST, RBMSCV,
-		VGMSGG, VGMSNG, OLACVGGT, LOCAL, OTHER, UNK; }
+		VGMSGG, VGMSNG, OLACVGGT, LOCAL, OTHER, UNK, INGEST; }
 }
