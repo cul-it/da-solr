@@ -12,8 +12,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
@@ -86,62 +88,67 @@ public class Headings2Solr {
 
 	private void findWorks(Http2SolrClient solr , HeadingCategory hc)
 			throws SolrServerException, IOException, SQLException {
-		String query =
-			"SELECT h.* "
-			+ "FROM heading as h"
+		Set<Integer> headingIds = new HashSet<>();
+		System.out.println(hc.toString()+": "+hc.dbField());
 
-			+ " LEFT JOIN (reference AS r2, heading AS h2)"
-			+ "  ON (r2.from_heading = h.id"
-			+ "    AND h2.id = r2.to_heading )"
-
-			+ " WHERE h."+hc.dbField()+" > 0"
-			+ "    OR h2."+hc.dbField()+" > 0"
-			+ " GROUP BY h.id";
 		Collection<SolrInputDocument> docs = new ArrayList<>();
 		Date mostRecentDate = getMostRecentSolrDate( solr );
 		if (mostRecentDate != null)
 			System.out.println("Before processing, the most recent timestamp in Solr is "+
 					formatter.format( mostRecentDate.toInstant() ));
 
-		/* This method requires its own connection to the database so it can buffer results
-		 * which keeps the connection used tied up and unavailable for other queries
-		 */
-		try (   Connection connectionFindWorks = this.config.getDatabaseConnection("Headings");
-				Statement stmt = connectionFindWorks.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY,
-						java.sql.ResultSet.CONCUR_READ_ONLY) ) {
-			stmt.setFetchSize(30_000);
-			stmt.execute(query);
-			try ( ResultSet rs = stmt.getResultSet() ) {
-				while (rs.next()) {
-					int id = rs.getInt("id");
-					SolrInputDocument doc = new SolrInputDocument();
-					doc.addField("id", id);
-					doc.addField("heading", rs.getString("heading"));
-					doc.addField("headingSort", rs.getString("sort"));
-					References xrefs = getXRefs(id, hc);
-					if (xrefs.seeJson != null)
-						doc.addField("see", xrefs.seeJson);
-					if (xrefs.seeAlsoJson != null)
-						doc.addField("seeAlso", xrefs.seeAlsoJson);
-					doc.addField("alternateForm", getAltForms(id));
+		String query1 = "SELECT * from heading as h WHERE h."+hc.dbField()+" > 0";
+		String query2 = """
+				SELECT h1.*
+				  FROM reference r, heading h1, heading h2
+				 WHERE r.to_heading = h2.id AND r.from_heading = h1.id AND h2.""" +hc.dbField()+" > 0";
 
-					HeadingType ht = this.headingTypes[ rs.getInt("heading_type") ];
-					if ( ! hc.equals(HeadingCategory.AUTHORTITLE))
-						doc.addField("headingTypeDesc", ht.toString());
-					doc.addField("blacklightField", blacklightFields.get(hc).get(ht));
-					AuthorityStatus as = getIsAuthorized(id);
-					doc.addField("authority", ! as.equals(AuthorityStatus.NONE) );
-					doc.addField("mainEntry", as.equals(AuthorityStatus.MAIN) );
-					doc.addField("notes", getNotes(this.connection, id));
-					String rda = getRda(id);
-					if (rda != null) doc.addField("rda_json", rda);
-					doc.addField("count",rs.getInt(hc.dbField()));
-					doc.addField("counts_json", countsJson(rs));
-					docs.add(doc);
-					if (docs.size() == 5_000) {
-						System.out.printf("%d: %s\n",id,rs.getString("heading"));
-						solr.add(docs);
-						docs.clear();
+		try (   Connection headings = this.config.getDatabaseConnection("Headings");
+				Statement stmt = headings.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY,
+						java.sql.ResultSet.CONCUR_READ_ONLY);
+				PreparedStatement getHeadingStmt = headings.prepareStatement(
+						"SELECT * FROM heading WHERE id = ?")) {
+			for (String query : Arrays.asList(query1, query2)) {
+				stmt.setFetchSize(30_000);
+				stmt.execute(query);
+				try ( ResultSet rs = stmt.getResultSet() ) {
+					while (rs.next()) {
+						int id = rs.getInt("id");
+						if (headingIds.contains(id)) continue;
+						headingIds.add(id);
+						SolrInputDocument doc = new SolrInputDocument();
+						doc.addField("id", id);
+						doc.addField("heading", rs.getString("heading"));
+						System.out.println(rs.getString("heading"));
+						doc.addField("headingSort", rs.getString("sort"));
+						References xrefs = getXRefs(id, hc);
+						if (xrefs.seeJson != null)
+							doc.addField("see", xrefs.seeJson);
+						if (xrefs.seeAlsoJson != null)
+							doc.addField("seeAlso", xrefs.seeAlsoJson);
+						doc.addField("alternateForm", getAltForms(id));
+	
+						HeadingType ht = this.headingTypes[ rs.getInt("heading_type") ];
+						if ( ! hc.equals(HeadingCategory.AUTHORTITLE))
+							doc.addField("headingTypeDesc", ht.toString());
+						doc.addField("blacklightField", blacklightFields.get(hc).get(ht));
+						AuthorityData ad = getIsAuthorized(id);
+						AuthorityStatus as = ad.status();
+						doc.addField("authority", ! as.equals(AuthorityStatus.NONE) );
+						doc.addField("mainEntry", as.equals(AuthorityStatus.MAIN) );
+						if (as.equals(AuthorityStatus.MAIN))
+							doc.addField("auth_ids_json", ad.identifiersJson);
+						doc.addField("notes", getNotes(this.connection, id));
+						String rda = getRda(id);
+						if (rda != null) doc.addField("rda_json", rda);
+						doc.addField("count",rs.getInt(hc.dbField()));
+						doc.addField("counts_json", countsJson(rs));
+						docs.add(doc);
+						if (docs.size() == 5_000) {
+							System.out.printf("%d: %s\n",id,rs.getString("heading"));
+							solr.add(docs);
+							docs.clear();
+						}
 					}
 				}
 				if ( ! docs.isEmpty() )
@@ -164,26 +171,42 @@ public class Headings2Solr {
 		return null;
 	}
 
-	// TODO Expand this to include authority identifiers in Solr args
-	private static PreparedStatement isAuth_pstmt = null;
-	private AuthorityStatus getIsAuthorized(int id) throws SQLException {
+	private static PreparedStatement isAuthPstmt = null;
+	private static PreparedStatement getAuthIdsPstmt = null;
+	private AuthorityData getIsAuthorized(int id) throws SQLException, JsonProcessingException {
 		AuthorityStatus as = AuthorityStatus.NONE;
-		if ( isAuth_pstmt == null )
-			isAuth_pstmt = this.connection.prepareStatement(
-					"SELECT main_entry FROM authority2heading"+
+		List<Map<String,String>> identifiers = new ArrayList<>();
+		if ( isAuthPstmt == null )
+			isAuthPstmt = this.connection.prepareStatement(
+					"SELECT main_entry, authority_id FROM authority2heading"+
 					" WHERE heading_id = ?" );
-		isAuth_pstmt.setInt(1, id);
-		isAuth_pstmt.execute();
-		try ( ResultSet rs = isAuth_pstmt.getResultSet() ) {
-			while (rs.next())
-				if ( rs.getBoolean("main_entry") )
+		isAuthPstmt.setInt(1, id);
+		isAuthPstmt.execute();
+		try ( ResultSet isAuthRs = isAuthPstmt.getResultSet() ) {
+			while (isAuthRs.next())
+				if ( isAuthRs.getBoolean("main_entry") ) {
 					as = AuthorityStatus.MAIN;
-				else if ( as.equals(AuthorityStatus.NONE) )
+					if ( getAuthIdsPstmt == null )
+						getAuthIdsPstmt = this.connection.prepareStatement(
+								"SELECT s.name source , a.nativeId id"+
+								"  FROM authority_source s, authority a"+
+								" WHERE a.id = ?"+
+								"   AND a.source = s.id");
+					getAuthIdsPstmt.setInt(1, isAuthRs.getInt("authority_id"));
+					try (ResultSet getAuthIdsRs = getAuthIdsPstmt.executeQuery()) {
+						while (getAuthIdsRs.next())
+							identifiers.add(Map.of(getAuthIdsRs.getString("source"),getAuthIdsRs.getString("id")));
+					}
+				} else if ( as.equals(AuthorityStatus.NONE) )
 					as = AuthorityStatus.XREF;
 		}
-		return as;
+		return new AuthorityData(as, mapper.writeValueAsString(identifiers));
 	}
 	private enum AuthorityStatus{ MAIN, XREF, NONE; }
+	private record AuthorityData (
+		AuthorityStatus status,
+		String identifiersJson
+	){}
 
 
 	private static PreparedStatement ref_pstmt = null;
