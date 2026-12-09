@@ -11,6 +11,7 @@ import java.sql.Statement;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.solr.client.solrj.impl.Http2SolrClient;
 import org.apache.solr.common.SolrInputDocument;
@@ -35,7 +36,10 @@ public class PushSolrDocumentsToSolr {
 
 		try ( Http2SolrClient solr = new Http2SolrClient
 				.Builder(config.getBlacklightSolrUrl())
-				.withBasicAuthCredentials(config.getSolrUser(),config.getSolrPassword()).build();
+				.withBasicAuthCredentials(config.getSolrUser(),config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.SECONDS)
+				.build();
 			  Connection current = config.getDatabaseConnection("Current")) {
 			int maxBib = 0;
 			try (Statement stmt = current.createStatement();
