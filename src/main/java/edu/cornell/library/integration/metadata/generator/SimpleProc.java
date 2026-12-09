@@ -18,7 +18,7 @@ import edu.cornell.library.integration.utilities.SolrFields;
 public class SimpleProc implements SolrFieldGenerator {
 
 	@Override
-	public String getVersion() { return "1.6.2"; }
+	public String getVersion() { return "1.7"; }
 
 	@Override
 	public List<String> getHandledFields() {
@@ -26,7 +26,8 @@ public class SimpleProc implements SolrFieldGenerator {
 				"010","022","074","086","210","222","242","243","246","247","250","255","300","310",
 				"362","500","501","502","503","504","506","508","511","513","515","518","520","521","522",
 				"523","524","525","527","530","533","534","535","537","538","540","541","544","545","547",
-				"550","556","561","565","567","570","580","581","582","586","773","856","899","902","903","940");
+				"550","556","561","563","565","567","570","580","581","582","586","773","856","899","902",
+				"903","940");
 	}
 
 	/**
@@ -200,6 +201,13 @@ public class SimpleProc implements SolrFieldGenerator {
 			case 550:    displaySubfields = "3a";        searchSubfields = "a";        break;
 			case 556:    displaySubfields = "3a";        searchSubfields = "a";        break;
 			case 561:    displaySubfields = "ab3";       searchSubfields = "ab3";      break;
+			case 563:
+				String institution = f.concatenateSpecificSubfields("5");
+				if (institution.isBlank() || institution.equalsIgnoreCase("NIC")) {
+					displaySubfields = "au3";
+					searchSubfields = "au3";
+				}
+				break;
 			case 565:    displaySubfields = "3a";        searchSubfields = "a";        break;
 			case 567:    displaySubfields = "3a";        searchSubfields = "a";        break;
 			case 570:    displaySubfields = "3a";        searchSubfields = "a";        break;
