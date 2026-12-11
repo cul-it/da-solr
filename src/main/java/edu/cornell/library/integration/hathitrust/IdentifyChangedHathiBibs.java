@@ -231,6 +231,8 @@ public class IdentifyChangedHathiBibs {
 	private static MarcRecord getHathiRecord(String volumeId) throws IOException, XMLStreamException {
 		URL link = new URL("https://catalog.hathitrust.org/api/volumes/full/htid/"+volumeId+".json");
 		HttpURLConnection httpURLConnection = (HttpURLConnection) link.openConnection();
+		httpURLConnection.setConnectTimeout(10_000); // 10 seconds
+		httpURLConnection.setReadTimeout(30_000); // 30 seconds
 		httpURLConnection.setRequestMethod("GET");
 		int responseCode = httpURLConnection.getResponseCode();
 		System.out.println("GET Response Code :: " + responseCode);

@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
@@ -70,17 +71,26 @@ public class Headings2Solr {
 
 		try (Http2SolrClient solr = new Http2SolrClient
 				.Builder(this.config.getSubjectSolrUrl())
-				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword()).build()){
+				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.MINUTES)
+				.build()){
 			findWorks(solr, HeadingCategory.SUBJECT);
 		}
 		try (Http2SolrClient solr = new Http2SolrClient
 				.Builder(this.config.getAuthorSolrUrl())
-				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword()).build()){
+				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.MINUTES)
+				.build()){
 			findWorks(solr, HeadingCategory.AUTHOR);
 		}
 		try (Http2SolrClient solr = new Http2SolrClient
 				.Builder(this.config.getAuthorTitleSolrUrl())
-				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword()).build()){
+				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.MINUTES)
+				.build()){
 			findWorks(solr, HeadingCategory.AUTHORTITLE);
 		}
 		this.connection.close();
