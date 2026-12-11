@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
@@ -70,17 +71,26 @@ public class Headings2Solr {
 
 		try (Http2SolrClient solr = new Http2SolrClient
 				.Builder(this.config.getSubjectSolrUrl())
-				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword()).build()){
+				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.MINUTES)
+				.build()){
 			findWorks(solr, HeadingCategory.SUBJECT);
 		}
 		try (Http2SolrClient solr = new Http2SolrClient
 				.Builder(this.config.getAuthorSolrUrl())
-				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword()).build()){
+				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.MINUTES)
+				.build()){
 			findWorks(solr, HeadingCategory.AUTHOR);
 		}
 		try (Http2SolrClient solr = new Http2SolrClient
 				.Builder(this.config.getAuthorTitleSolrUrl())
-				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword()).build()){
+				.withBasicAuthCredentials(this.config.getSolrUser(),this.config.getSolrPassword())
+				.withConnectionTimeout(5, TimeUnit.SECONDS)
+				.withRequestTimeout(5, TimeUnit.MINUTES)
+				.build()){
 			findWorks(solr, HeadingCategory.AUTHORTITLE);
 		}
 		this.connection.close();
@@ -88,7 +98,8 @@ public class Headings2Solr {
 
 	private void findWorks(Http2SolrClient solr , HeadingCategory hc)
 			throws SolrServerException, IOException, SQLException {
-		Set<Integer> headingIds = new HashSet<>(); 
+		Set<Integer> headingIds = new HashSet<>();
+		System.out.println(hc.toString()+": "+hc.dbField());
 
 		Collection<SolrInputDocument> docs = new ArrayList<>();
 		Date mostRecentDate = getMostRecentSolrDate( solr );
@@ -96,9 +107,11 @@ public class Headings2Solr {
 			System.out.println("Before processing, the most recent timestamp in Solr is "+
 					formatter.format( mostRecentDate.toInstant() ));
 
-		String query1 = "SELECT h.id , h.works from heading as h WHERE h."+hc.dbField()+" > 0";
-		String query2 = "SELECT r.from_heading FROM reference r, heading h"+
-		                " WHERE r.to_heading = h.id and h."+hc.dbField()+" > 0";
+		String query1 = "SELECT * from heading as h WHERE h."+hc.dbField()+" > 0";
+		String query2 = """
+				SELECT h1.*
+				  FROM reference r, heading h1, heading h2
+				 WHERE r.to_heading = h2.id AND r.from_heading = h1.id AND h2.""" +hc.dbField()+" > 0";
 
 		try (   Connection headings = this.config.getDatabaseConnection("Headings");
 				Statement stmt = headings.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY,
@@ -109,16 +122,14 @@ public class Headings2Solr {
 				stmt.setFetchSize(30_000);
 				stmt.execute(query);
 				try ( ResultSet rs = stmt.getResultSet() ) {
-					while (rs.next()) headingIds.add(rs.getInt(1));
-				}
-			}
-			for ( Integer id : headingIds) {
-				getHeadingStmt.setInt(1, id);
-				try (ResultSet rs = getHeadingStmt.executeQuery()) {
 					while (rs.next()) {
+						int id = rs.getInt("id");
+						if (headingIds.contains(id)) continue;
+						headingIds.add(id);
 						SolrInputDocument doc = new SolrInputDocument();
 						doc.addField("id", id);
 						doc.addField("heading", rs.getString("heading"));
+						System.out.println(rs.getString("heading"));
 						doc.addField("headingSort", rs.getString("sort"));
 						References xrefs = getXRefs(id, hc);
 						if (xrefs.seeJson != null)
@@ -189,7 +200,7 @@ public class Headings2Solr {
 						getAuthIdsPstmt = this.connection.prepareStatement(
 								"SELECT s.name source , a.nativeId id"+
 								"  FROM authority_source s, authority a"+
-								" WHERE a.id = 12"+
+								" WHERE a.id = ?"+
 								"   AND a.source = s.id");
 					getAuthIdsPstmt.setInt(1, isAuthRs.getInt("authority_id"));
 					try (ResultSet getAuthIdsRs = getAuthIdsPstmt.executeQuery()) {

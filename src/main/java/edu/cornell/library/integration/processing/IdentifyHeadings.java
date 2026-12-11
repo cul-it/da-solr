@@ -3,10 +3,13 @@ package edu.cornell.library.integration.processing;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -118,16 +121,27 @@ public class IdentifyHeadings {
 		tempPath.toFile().deleteOnExit();
 		System.out.println(queryUrl);
 
-		try (   FileOutputStream fos = new FileOutputStream(tempPath.toString());
-				ReadableByteChannel rbc = Channels.newChannel(queryUrl.openStream())  ){
 
-			fos.getChannel().transferFrom(rbc, 0, Integer.MAX_VALUE); //Integer.MAX_VALUE translates to 2 gigs max download
+		URLConnection connection = queryUrl.openConnection();
+		connection.setConnectTimeout(5_000);  // 5 seconds
+		connection.setReadTimeout(1_200_000); // 20 minutess
+		try (ReadableByteChannel source = Channels.newChannel(connection.getInputStream());
+		     FileChannel destination = FileChannel.open(tempPath, StandardOpenOption.WRITE)) {
+
+			long limit = Integer.MAX_VALUE;  // Just under 2 GiB
+			long position = 0;
+
+			while (position < limit) {
+				long transferred = destination.transferFrom(source, position, limit - position);
+				if (transferred == 0) { break; }
+				position += transferred;
+			}
 		}
 
 		// then read the file back in to process it.
 		int headingCount = 0;
-		try (	Connection connection = config.getDatabaseConnection("Headings");
-				FileInputStream fis = new FileInputStream(tempPath.toString())  ){
+		try (Connection headings = config.getDatabaseConnection("Headings");
+			 FileInputStream fis = new FileInputStream(tempPath.toString())  ){
 
 			XMLInputFactory inputFactory = XMLInputFactory.newInstance();
 			XMLStreamReader r  = inputFactory.createXMLStreamReader(fis);
@@ -151,7 +165,7 @@ public class IdentifyHeadings {
 							if (r.getAttributeLocalName(i).equals("name"))
 								heading = r.getAttributeValue(i);
 						recordCount = Integer.valueOf(r.getElementText());
-						addToDB(connection,blf,heading);
+						addToDB(headings,blf,heading);
 //						headingCount++;
 						if (++headingCount % 5000 == 0)
 							System.out.printf("%s => %d\n",heading,recordCount);

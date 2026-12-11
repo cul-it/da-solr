@@ -41,7 +41,7 @@
 			form a unique key for each record. The id is a unique identifier within the index, but
 			not necessarily between the subject, author, and author-title indices.-->
 		<field name="id"              type="string"  docValues="true"  stored="true"  multiValued="false" required="true" />
-		<field name="auth_ids_json"   type="text"    docValues="true"  stored="true"  multiValued="false" />
+		<field name="auth_ids_json"   type="text"    docValues="false" stored="true"  multiValued="false" />
 		<field name="heading"         type="string"  docValues="false" stored="true"  multiValued="false" required="true" />
 		<field name="headingTypeDesc" type="string"  docValues="true"  stored="true"  multiValued="false" />
 		<field name="headingSort"     type="filing"  docValues="true"  stored="false" multiValued="false" required="true" />
