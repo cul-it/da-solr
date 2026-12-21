@@ -308,6 +308,8 @@ public class ProcessAuthorityChangeFile {
 		c.setRequestProperty("Content-type", "application/json; charset=utf-8");
 		c.setRequestProperty("Authorization", "Bearer "+temporalConfig.get("AuthorityToken"));
 		c.setRequestMethod("POST");
+		c.setConnectTimeout(10_000); // 10 seconds
+		c.setReadTimeout(30_000); // 30 seconds
 		c.setDoOutput(true);
 		final OutputStreamWriter writer = new OutputStreamWriter(c.getOutputStream());
 		writer.write(mapper.writeValueAsString(payload));

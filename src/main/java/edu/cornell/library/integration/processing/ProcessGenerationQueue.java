@@ -38,6 +38,8 @@ import edu.cornell.library.integration.utilities.Config;
 import edu.cornell.library.integration.utilities.Generator;
 import edu.cornell.library.integration.utilities.IndexingUtilities;
 
+import static edu.cornell.library.integration.utilities.IndexingUtilities.setGlobalQueryTimeLimitOnOpenConnection;
+
 public class ProcessGenerationQueue {
 
 	public static void main(String[] args) throws Exception {
@@ -102,6 +104,7 @@ public class ProcessGenerationQueue {
 				PreparedStatement headingsQueueStmt = AddToQueue.headingsQueueStmt(current);
 				PreparedStatement generationQueueStmt = AddToQueue.generationQueueStmt(current);
 				) {
+			setGlobalQueryTimeLimitOnOpenConnection(current, 600);  // 10 minutes
 
 			FolioClient folio = null;
 			if ( ! config.isFolioConfigured("Folio")) {

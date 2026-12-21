@@ -321,6 +321,8 @@ public class FolioClient {
 		c.setRequestProperty("Content-Type", "application/json;charset=utf-8");
 		c.setRequestProperty("X-Okapi-Tenant", this.tenant);
 		c.setRequestProperty("X-Okapi-Token", this.accessToken);
+		c.setConnectTimeout(10_000); // 10 seconds
+		c.setReadTimeout(30_000); // 30 seconds
 		return c;
 
 	}
