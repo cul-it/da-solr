@@ -9,7 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.HashMap;
@@ -86,9 +86,9 @@ public class IndexHeadings {
 				.withBasicAuthCredentials(config.getSolrUser(),config.getSolrPassword()).build();) {
 
 			deleteCountsFromDB();
-
-			Arrays.stream(BlacklightHeadingField.values()).parallel()
-				.forEach( blf -> processBlacklightHeadingFieldHeaderData( solr, blf ));
+				// Hello world!!!
+			for (BlacklightHeadingField blf : BlacklightHeadingField.values())
+				processBlacklightHeadingFieldHeaderData( solr, blf );
 
 		}
 
@@ -104,36 +104,33 @@ public class IndexHeadings {
 			if ( ! this.queries.containsKey(blf.headingCategory()))
 				this.queries.put(blf.headingCategory(), new HashMap<String,String>());
 
-			int batchSize = 100_000;
-			int numFound = 1;
-			int currentOffset = 0;
-			while (numFound > 0) {
+			TermsFacetMap blFacet = new TermsFacetMap(blf.fieldName())
+					.setFacetMethod(TermsFacetMap.FacetMethod.DV)
+					.setSort("index asc")
+					.setLimit(-1);
+			JsonQueryRequest request = new JsonQueryRequest()
+					.setQuery("type:Catalog")
+					.setLimit(0)
+					.withFacet("headings", blFacet);
 
-				TermsFacetMap blFacet = new TermsFacetMap(blf.fieldName())
-						.setLimit(batchSize).setBucketOffset(currentOffset).setSort("index");
-				JsonQueryRequest request = new JsonQueryRequest()
-						.setQuery("type:Catalog").setLimit(0).withFacet("headings", blFacet);
-				QueryResponse qr = null;
-				for (int i = 0; qr == null && i < 20; i++) {
-					try { qr = request.process(solr); }
-					catch (RemoteSolrException e) {
-						e.printStackTrace();
-						Thread.sleep(5_000);//5 seconds
-					}
+			QueryResponse qr = null;
+			for (int i = 0; qr == null && i < 20; i++) {
+				try { qr = request.process(solr); }
+				catch (RemoteSolrException e) {
+					e.printStackTrace();
+					Thread.sleep(5_000);//5 seconds
 				}
-				if (qr == null) System.exit(1);
-
-				Map<String,Object> m = new HashMap<>();
-				qr.toMap(m);
-
-				Map<String,Object> facets = (Map<String,Object>)m.get("facets");
-				Map<String,Object> headings = (Map<String,Object>)facets.get("headings");
-				List<Map<String,Object>> buckets = (List<Map<String,Object>>)headings.get("buckets");
-
-				numFound = addCountsToDB( solr, buckets, blf );
-				currentOffset += batchSize;
 			}
-			System.out.format("%s DONE %s\n", blf.name(), blf.name());
+			if (qr == null) System.exit(1);
+
+			Map<String,Object> m = new HashMap<>();
+			qr.toMap(m);
+
+			Map<String,Object> facets = (Map<String,Object>)m.get("facets");
+			Map<String,Object> headings = (Map<String,Object>)facets.get("headings");
+			List<Map<String,Object>> buckets = (List<Map<String,Object>>)headings.get("buckets");
+
+			System.out.format("%d found for %s\n", addCountsToDB( solr, buckets, blf ), blf.fieldName());
 
 		} catch (InterruptedException e) {
 			System.out.println("Interrupt signal received. Quitting.");
@@ -145,61 +142,67 @@ public class IndexHeadings {
 	}
 
 	private int addCountsToDB(Http2SolrClient solr, List<Map<String,Object>> buckets, BlacklightHeadingField blf)
-			throws SQLException, InterruptedException, SolrServerException
+			throws SQLException, InterruptedException, SolrServerException, IOException
 			{
 
 		int headingCount = 0;
-		for (Map<String,Object> bucket : buckets) {
+		int chunkSize = 10_000;
 
-			String heading = (String) bucket.get("val");
-			Long recordCount = (Long) bucket.get("count");
+		// chunking the lists will simplify tracking the response to executeBatch() back to buckets
+		List<List<Map<String,Object>>> bucketChunks = new ArrayList<>();
+		for (int i=0; i<buckets.size(); i += chunkSize)
+			bucketChunks.add(buckets.subList(i, Math.min(i+chunkSize, buckets.size())));
 
-			addCountToDB(solr, blf, heading, recordCount.intValue());
-			if (++headingCount % 10_000 == 0) {
-				System.out.printf("%s: %s => %d\n",blf.fieldName(),heading,recordCount);
+		try (Connection conn = this.config.getDatabaseConnection("Headings");
+				PreparedStatement uStmt = conn.prepareStatement(String.format(
+						"UPDATE heading SET %s = ? WHERE heading_type = ? AND sort = ?",
+						blf.headingCategory().dbField()));
+				PreparedStatement iStmt = conn.prepareStatement( String.format(
+						"INSERT INTO heading (heading, sort, heading_type, %s) " +
+						"VALUES (?, ?, ?, ?)", blf.headingCategory().dbField()))) {
+
+			for (List<Map<String,Object>> bucketChunk : bucketChunks) {
+				String headingSort = null;
+				Integer recordCount = null;
+
+				// first attempt to update headings with the identified counts
+				for (Map<String,Object> bucket : bucketChunk) {
+					headingCount++;
+					headingSort = (String) bucket.get("val");
+					recordCount = ((Long) bucket.get("count")).intValue();
+					uStmt.setInt(1, recordCount);
+					uStmt.setInt(2, blf.headingType().ordinal());
+					uStmt.setString(3, headingSort);
+					uStmt.addBatch();
+				}
+				int[] added = uStmt.executeBatch();
+
+				// then insert headings where the update affected no records (new headings)
+				int insertedCount = 0;
+				for (int i = 0; i < bucketChunk.size(); i++) {
+					if (added[i] > 0) continue;
+
+					Map<String,Object> bucket = bucketChunk.get(i);
+					headingSort = (String) bucket.get("val");
+					recordCount = ((Long) bucket.get("count")).intValue();
+
+					iStmt.setString(1, getDisplayHeading( solr, blf , headingSort ));
+					iStmt.setString(2, headingSort);
+					iStmt.setInt(3, blf.headingType().ordinal());
+					iStmt.setInt(4, recordCount);
+					iStmt.addBatch();
+					insertedCount++;
+				}
+				if (insertedCount > 0) iStmt.executeBatch();
+
+				System.out.printf("%s: %s => %d (%d new in batch of %d)\n",
+						blf.fieldName(),headingSort,recordCount,insertedCount,chunkSize);
 			}
 		}
+
 		return headingCount;
 	}
 
-
-	private void addCountToDB(Http2SolrClient solr, BlacklightHeadingField blf, String headingSort, Integer count)
-			throws SQLException, InterruptedException, SolrServerException {
-
-		String count_field = blf.headingCategory().dbField();
-
-		try (Connection conn = this.config.getDatabaseConnection("Headings");
-			PreparedStatement uStmt = conn.prepareStatement(String.format(
-					"UPDATE heading SET %s = ? WHERE heading_type = ? AND sort = ?", count_field))) {
-
-			uStmt.setInt(1, count);
-			uStmt.setInt(2, blf.headingType().ordinal());
-			uStmt.setString(3, headingSort);
-			int rowsAffected = uStmt.executeUpdate();
-
-			// if no rows were affected, this heading is not yet in the database
-			if ( rowsAffected == 0 ) {
-				String headingDisplay;
-				try {
-					headingDisplay = getDisplayHeading( solr, blf , headingSort );
-					if (headingDisplay == null) return;
-					try ( PreparedStatement iStmt = conn.prepareStatement( String.format(
-							"INSERT INTO heading (heading, sort, heading_type, %s) " +
-									"VALUES (?, ?, ?, ?)", count_field)) ) {
-						iStmt.setString(1, headingDisplay);
-						iStmt.setString(2, headingSort);
-						iStmt.setInt(3, blf.headingType().ordinal());
-						iStmt.setInt(4, count);
-						iStmt.executeUpdate();
-					}
-				} catch (IOException e) {
-					System.out.println("IO error retrieving heading display format from Blacklight. Count not recorded for: "+headingSort);
-					e.printStackTrace();
-					System.exit(1);
-				}
-			}
-		}
-	}
 
 	private void deleteCountsFromDB() throws SQLException {
 
