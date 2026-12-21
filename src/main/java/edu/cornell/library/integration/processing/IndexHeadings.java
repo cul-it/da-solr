@@ -164,10 +164,10 @@ public class IndexHeadings {
 			for (List<Map<String,Object>> bucketChunk : bucketChunks) {
 				String headingSort = null;
 				Integer recordCount = null;
-				headingCount++;
 
 				// first attempt to update headings with the identified counts
 				for (Map<String,Object> bucket : bucketChunk) {
+					headingCount++;
 					headingSort = (String) bucket.get("val");
 					recordCount = ((Long) bucket.get("count")).intValue();
 					uStmt.setInt(1, recordCount);
